@@ -1,0 +1,48 @@
+# 使用方法见 README.md。两个服务都使用 host 网络：
+#   - clash-sub 只监听 127.0.0.1:8080（不暴露公网）
+#   - caddy 监听 80/443，自动签发 HTTPS，并把真实客户端 IP 通过 X-Real-IP 传给应用
+# 如果宿主机已经装了 Caddy，删除下面的 caddy 服务即可。
+services:
+  clash-sub:
+    build:
+      context: .
+      args:
+        VERSION: "1.2.0"
+    image: clash-sub:latest
+    container_name: clash-sub
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      APP_LISTEN: 127.0.0.1:8080
+      APP_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "/app/clash-sub", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    stop_grace_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: clash-sub-caddy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - clash-sub
+
+volumes:
+  caddy_data:
+  caddy_config:

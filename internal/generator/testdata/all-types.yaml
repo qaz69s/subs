@@ -1,0 +1,285 @@
+# One Mihomo proxy of every supported type (and a few advanced variants),
+# imported through parser.ParseClashYAML and validated with `mihomo -t`.
+proxies:
+  - name: "YAML vmess"
+    type: vmess
+    server: vm.example.com
+    port: 443
+    uuid: b831381d-6324-4d53-ad4f-8cda48b30811
+    alterId: 0
+    cipher: auto
+    tls: true
+    network: ws
+    ws-opts: {path: /ray, headers: {Host: vm.example.com}}
+    smux: {enabled: true, protocol: h2mux, max-connections: 4}
+  - name: "YAML vless reality"
+    type: vless
+    server: 1.2.3.4
+    port: 443
+    uuid: b831381d-6324-4d53-ad4f-8cda48b30811
+    flow: xtls-rprx-vision
+    tls: true
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts: {public-key: Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw, short-id: 6ba85179e30d4fc2}
+  - name: "YAML trojan grpc"
+    type: trojan
+    server: tj.example.com
+    port: 443
+    password: pw
+    network: grpc
+    grpc-opts: {grpc-service-name: svc}
+  - name: "YAML ss shadow-tls"
+    type: ss
+    server: ss.example.com
+    port: 443
+    cipher: 2022-blake3-aes-128-gcm
+    password: AAECAwQFBgcICQoLDA0ODw==
+    plugin: shadow-tls
+    client-fingerprint: chrome
+    plugin-opts: {host: cloud.tencent.com, password: stpw, version: 3}
+  - name: "YAML ss aegis"
+    type: ss
+    server: ss2.example.com
+    port: 8388
+    cipher: aegis-256
+    password: pw
+  - name: "🇯🇵 日本 SSR"
+    type: ssr
+    server: ssr.example.com
+    port: 8443
+    cipher: chacha20-ietf
+    password: ssrpw
+    obfs: tls1.2_ticket_auth
+    obfs-param: www.bing.com
+    protocol: auth_sha1_v4
+    protocol-param: "100:pw"
+    udp: true
+  - name: "YAML hysteria v1"
+    type: hysteria
+    server: hy.example.com
+    port: 443
+    ports: 1000,2000-3000
+    auth-str: hypw
+    obfs: obfspw
+    protocol: udp
+    up: "30 Mbps"
+    down: "200 Mbps"
+    sni: hy.example.com
+    alpn: [h3]
+  - name: "YAML hysteria2"
+    type: hysteria2
+    server: hy2.example.com
+    port: 443
+    password: pw
+    up: "30 Mbps"
+    down: "200 Mbps"
+  - name: "YAML tuic v5"
+    type: tuic
+    server: tuic.example.com
+    port: 443
+    uuid: b831381d-6324-4d53-ad4f-8cda48b30811
+    password: pw
+    alpn: [h3]
+    congestion-controller: bbr
+  - name: "🇸🇬 新加坡 AnyTLS"
+    type: anytls
+    server: anytls.example.com
+    port: 443
+    password: anytlspw
+    client-fingerprint: chrome
+    udp: true
+    idle-session-check-interval: 30
+    idle-session-timeout: 30
+    min-idle-session: 0
+    sni: example.com
+    alpn: [h2, http/1.1]
+    skip-cert-verify: true
+  - name: "YAML socks5 tls"
+    type: socks5
+    server: socks.example.com
+    port: 1080
+    username: user
+    password: pass
+    tls: true
+    skip-cert-verify: true
+    udp: true
+  - name: "YAML http headers"
+    type: http
+    server: http.example.com
+    port: 443
+    username: user
+    password: pass
+    tls: true
+    sni: custom.com
+    headers: {X-Forwarded-For: 1.1.1.1}
+  - name: "YAML snell v4 http"
+    type: snell
+    server: snell.example.com
+    port: 44046
+    psk: yourpsk
+    version: 4
+    udp: true
+    obfs-opts: {mode: http, host: bing.com}
+  - name: "YAML snell shadow-tls"
+    type: snell
+    server: snell2.example.com
+    port: 44046
+    psk: yourpsk
+    version: 3
+    client-fingerprint: chrome
+    obfs-opts: {mode: shadow-tls, host: bing.com, password: stpw, version: 2, alpn: [h2]}
+  - name: "🇺🇸 美国 WireGuard"
+    type: wireguard
+    server: 162.159.192.1
+    port: 2480
+    ip: 172.16.0.2
+    ipv6: fd01:5ca1:ab1e:80fa:ab85:6eea:213f:f4a5
+    private-key: lRmvHBx2rLor4ChE1pSkAWJ7qFUNHN5iULOLtPpKVVA=
+    public-key: d8Hjx75S+/2uWitTUxkVUPXraNYLTHmtbJ8xD6dJqmo=
+    allowed-ips: ['0.0.0.0/0']
+    reserved: [209, 98, 59]
+    udp: true
+    mtu: 1408
+  - name: "YAML AmneziaWG"
+    type: wireguard
+    server: awg.example.com
+    port: 51820
+    ip: 10.8.0.2/32
+    private-key: lRmvHBx2rLor4ChE1pSkAWJ7qFUNHN5iULOLtPpKVVA=
+    public-key: d8Hjx75S+/2uWitTUxkVUPXraNYLTHmtbJ8xD6dJqmo=
+    allowed-ips: ['0.0.0.0/0', '::/0']
+    udp: true
+    amnezia-wg-option:
+      jc: 5
+      jmin: 500
+      jmax: 501
+      s1: 30
+      s2: 40
+      h1: 123456
+      h2: 67543
+      h3: 123123
+      h4: 32345
+  - name: "YAML WireGuard peers"
+    type: wireguard
+    ip: 172.16.0.3
+    private-key: lRmvHBx2rLor4ChE1pSkAWJ7qFUNHN5iULOLtPpKVVA=
+    peers:
+      - server: 162.159.192.2
+        port: 2480
+        public-key: d8Hjx75S+/2uWitTUxkVUPXraNYLTHmtbJ8xD6dJqmo=
+        allowed-ips: ['0.0.0.0/0']
+    udp: true
+  - name: "YAML mieru"
+    type: mieru
+    server: mieru.example.com
+    port: 2999
+    transport: TCP
+    username: user
+    password: password
+    multiplexing: MULTIPLEXING_LOW
+  - name: "YAML mieru port-range"
+    type: mieru
+    server: mieru2.example.com
+    port-range: 2090-2099
+    transport: UDP
+    udp: true
+    username: user
+    password: password
+    handshake-mode: HANDSHAKE_NO_WAIT
+  - name: "YAML ssh"
+    type: ssh
+    server: ssh.example.com
+    port: 22
+    username: root
+    password: password
+    host-key-algorithms: [rsa]
+  - name: "YAML sudoku"
+    type: sudoku
+    server: sudoku.example.com
+    port: 443
+    key: b831381d-6324-4d53-ad4f-8cda48b30811
+    aead-method: chacha20-poly1305
+    padding-min: 2
+    padding-max: 7
+    table-type: prefer_ascii
+    httpmask: {disable: false, mode: legacy, tls: true, host: "", path-root: "", multiplex: "off"}
+    enable-pure-downlink: false
+  - name: "YAML trusttunnel"
+    type: trusttunnel
+    server: 1.2.3.4
+    port: 443
+    username: username
+    password: password
+    sni: vpn.example.com
+    health-check: true
+    udp: true
+    quic: true
+    congestion-controller: bbr
+  - name: "YAML shadowquic"
+    type: shadowquic
+    server: sq.example.com
+    port: 10443
+    username: username
+    password: password
+    sni: example.com
+    alpn: [h3]
+    congestion-controller: bbr
+  - name: "YAML masque"
+    type: masque
+    server: masque.example.com
+    port: 443
+    private-key: MHcCAQEEIPzOW7jblm+m37/qktzT60U6+j5dMMdKKVQiF2uMYrZioAoGCCqGSM49AwEHoUQDQgAEGbuuHobfSqxBySS86bmm2ltcptxjY7+YoGatYo7xuf20uO8+VOaTcB8PSQdqQr0jS2H5crxwFUlKnB0ga8gllg==
+    public-key: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEBTOPdEC8cF6Yxj7iI+XxG0iM6ljNl5+bSyy7zHiIQ1+fOiXa1JpEFO43H6tbXU08cc1yrylVSK8fqdtlUw613Q==
+    ip: 172.16.0.2/32
+    ipv6: fd00::2/128
+    mtu: 1280
+    udp: true
+  - name: "YAML gost-relay"
+    type: gost-relay
+    server: gost.example.com
+    port: 8443
+    username: user
+    password: pass
+    tls: true
+    mux: true
+    udp: true
+  - name: "YAML openvpn"
+    type: openvpn
+    server: vpn.example.com
+    port: 1194
+    proto: udp
+    username: user
+    password: pass
+    udp: true
+    ca: |
+      -----BEGIN CERTIFICATE-----
+      MIIBazCCARGgAwIBAgIBATAKBggqhkjOPQQDAjAcMRowGAYDVQQDExFjbGFzaC1z
+      dWIgdGVzdCBDQTAgFw0yMzExMTQyMjEzMjBaGA8yMDk5MTIwMzE2NTMyMFowHDEa
+      MBgGA1UEAxMRY2xhc2gtc3ViIHRlc3QgQ0EwWTATBgcqhkjOPQIBBggqhkjOPQMB
+      BwNCAAQZu64eht9KrEHJJLzpuabaW1ym3GNjv5igZq1ijvG5/bS47z5U5pNwHw9J
+      B2pCvSNLYflyvHAVSUqcHSBryCWWo0IwQDAOBgNVHQ8BAf8EBAMCAgQwDwYDVR0T
+      AQH/BAUwAwEB/zAdBgNVHQ4EFgQU6bz9CTQRvk4GS0bSQTWiZxCbVHYwCgYIKoZI
+      zj0EAwIDSAAwRQIgSg4oHfQ0psZggOlpGwCyxIkztTMKYkltvQ24spJR+QUCIQDF
+      BoyqVHrxcNAAB1zWJGOYQje6ZkqWfbv9H7GHwZiGcw==
+      -----END CERTIFICATE-----
+  - name: "YAML tailscale"
+    type: tailscale
+    hostname: mihomo
+    auth-key: tskey-auth-xxxx
+    control-url: https://controlplane.tailscale.com
+    state-dir: ./tailscale
+    ephemeral: false
+    udp: true
+    accept-routes: true
+    exit-node: 100.64.0.1
+  - name: "YAML zerotier"
+    type: zerotier
+    network: "0123456789abcdef"
+    udp: true
+  - name: "YAML easytier"
+    type: easytier
+    network-name: example
+    network-secret: secret
+    peers: [tcp://192.0.2.10:11010, udp://192.0.2.11:11010]
+    udp: true

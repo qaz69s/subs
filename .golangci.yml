@@ -1,0 +1,32 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - gosec
+    - misspell
+    - unconvert
+    - errorlint
+    - revive
+  settings:
+    gosec:
+      excludes:
+        - G104 # unchecked errors are covered by errcheck
+        - G115 # integer conversions are bounds-checked by validation
+    staticcheck:
+      checks: ["all", "-QF1001", "-ST1000", "-ST1003"]
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+  exclusions:
+    paths:
+      - third_party
+      - web
+    rules:
+      - path: _test\.go
+        linters: [gosec, errorlint, revive]
+formatters:
+  enable:
+    - gofmt

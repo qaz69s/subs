@@ -1,0 +1,27 @@
+# 把 sub.example.com 换成你的域名（DNS A/AAAA 记录需指向本机），Caddy 会自动申请 HTTPS 证书。
+sub.example.com {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		-Server
+	}
+
+	# 订阅接口不缓存
+	@sub path /s/*
+	header @sub Cache-Control "no-store"
+
+	# 应用只监听 127.0.0.1；X-Real-IP 用于记录真实 IP 与限速（应用只信任来自本机的转发头）
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

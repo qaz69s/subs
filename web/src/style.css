@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Fonts are bundled locally (no CDN). Latin subsets; CJK falls back to system fonts. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Design tokens. Neutral grays + one indigo accent; soft status colours.
+   All text/background pairs meet WCAG AA (>= 4.5:1). */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --hover: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --fg: #09090b;
+  --muted: #52525b;
+  --subtle: #63636b;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-fg: #ffffff;
+  --accent-soft: #eef2ff;
+  --accent-text: #4338ca;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --bad: #b91c1c;
+  --bad-soft: #fef2f2;
+  --ring: #6366f1;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 30px -10px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.05);
+  color-scheme: light;
+}
+.dark {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --hover: #1c1c20;
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --subtle: #a1a1aa;
+  --accent: #4f46e5;
+  --accent-hover: #6366f1;
+  --accent-fg: #ffffff;
+  --accent-soft: #1e1b4b;
+  --accent-text: #a5b4fc;
+  --ok: #4ade80;
+  --ok-soft: #052e16;
+  --warn: #fbbf24;
+  --warn-soft: #2a1a04;
+  --bad: #f87171;
+  --bad-soft: #2a0f0f;
+  --ring: #818cf8;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.04);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --breakpoint-3xl: 120rem;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    overflow-x: hidden;
+  }
+  body { min-height: 100dvh; font-size: 14px; line-height: 1.5; }
+  *, ::before, ::after { border-color: var(--line); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: color-mix(in oklab, var(--accent) 25%, transparent); }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface; box-shadow: var(--shadow); }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 h-9 text-sm font-medium text-fg whitespace-nowrap select-none transition-colors;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn:disabled { opacity: 0.55; }
+  .btn-sm { @apply h-8 px-2.5 text-[13px]; }
+  .btn-primary { @apply border-transparent bg-accent text-accent-fg; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-danger { @apply border-transparent text-white; background: #b91c1c; }
+  .btn-danger:hover:not(:disabled) { background: #991b1b; }
+  .btn-ghost { @apply border-transparent bg-transparent; }
+  .icon-btn {
+    @apply relative inline-flex items-center justify-center rounded-lg size-8 text-muted transition-colors shrink-0;
+  }
+  .icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--fg); }
+  .icon-btn.danger:hover:not(:disabled) { color: var(--bad); }
+  .input {
+    @apply block w-full min-w-0 rounded-lg border border-line bg-surface px-3 h-9 text-sm text-fg placeholder:text-subtle transition-colors;
+  }
+  .input:hover { border-color: var(--line-strong); }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
+  .input[aria-invalid="true"] { border-color: var(--bad); }
+  textarea.input { @apply h-auto py-2 leading-relaxed; }
+  select.input { @apply pr-8 appearance-none bg-no-repeat; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2371717a'%3E%3Cpath d='M5.5 7.5 10 12l4.5-4.5'/%3E%3C/svg%3E"); background-position: right 0.5rem center; background-size: 1.1rem; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-fg; }
+  .hint { @apply mt-1.5 text-xs text-muted; }
+  .field-error { @apply mt-1.5 text-xs text-bad; }
+  .badge { @apply inline-flex items-center gap-1 rounded-md px-1.5 h-5 text-[11px] font-medium whitespace-nowrap border border-line text-muted bg-surface-2; }
+  .badge-accent { @apply border-transparent bg-accent-soft text-accent-text; }
+  .badge-ok { @apply border-transparent bg-ok-soft text-ok; }
+  .badge-warn { @apply border-transparent bg-warn-soft text-warn; }
+  .badge-bad { @apply border-transparent bg-bad-soft text-bad; }
+  .mono { font-family: var(--font-mono); font-feature-settings: normal; }
+  .skeleton { @apply rounded-md; background: linear-gradient(90deg, var(--surface-2) 25%, var(--hover) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+  .checkbox { @apply size-4 rounded border-line-strong; accent-color: var(--accent); }
+  .page-title { @apply text-lg font-semibold tracking-tight text-fg; }
+  .section-title { @apply text-sm font-semibold text-fg; }
+  /* Tooltip element (positioned by composables/tooltip.js, clamped to the viewport) */
+  .tooltip {
+    @apply pointer-events-none fixed z-[80] whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium opacity-0 transition-opacity;
+    background: var(--fg); color: var(--bg);
+  }
+  .tooltip.show { opacity: 1; }
+}
+
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* CodeMirror theme (follows tokens) */
+.cm-editor { height: 100%; font-size: 13px; background: var(--surface); color: var(--fg); }
+.cm-editor.cm-focused { outline: none; }
+.cm-scroller { font-family: var(--font-mono) !important; line-height: 1.6; }
+.cm-gutters { background: var(--surface-2) !important; color: var(--muted) !important; border-right: 1px solid var(--line) !important; }
+.cm-activeLineGutter { background: var(--hover) !important; color: var(--fg) !important; }
+.cm-activeLine { background: color-mix(in oklab, var(--hover) 70%, transparent) !important; }
+.cm-cursor { border-left-color: var(--fg) !important; }
+.cm-selectionBackground, .cm-focused .cm-selectionBackground { background: color-mix(in oklab, var(--accent) 28%, transparent) !important; }
+.cm-tooltip { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 8px; color: var(--fg); }
+.cm-diagnostic-error { border-left-color: var(--bad) !important; }
+.cm-diagnostic-warning { border-left-color: var(--warn) !important; }
+.cm-panels { background: var(--surface-2) !important; color: var(--fg) !important; }
+.cm-searchMatch { background: color-mix(in oklab, var(--warn) 30%, transparent) !important; }
+.cm-line { padding-left: 6px !important; }
+
