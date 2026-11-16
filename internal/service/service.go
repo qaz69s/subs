@@ -90,6 +90,12 @@ func New(ctx context.Context, st *store.Store, cfg *config.Config, log *slog.Log
 	if err := a.init(ctx); err != nil {
 		return nil, err
 	}
+	// Older versions left deleted nodes' ids in manual selections.
+	if n, err := st.PruneSubNodeIDs(ctx, st.DB); err != nil {
+		return nil, err
+	} else if n > 0 {
+		log.Info("removed deleted nodes from subscriptions", "subs", n)
+	}
 	return a, nil
 }
 

@@ -205,6 +205,28 @@ func (s *Store) DeleteNodes(ctx context.Context, q Querier, ids []int64) (int64,
 	if err != nil {
 		return 0, err
 	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if n > 0 {
+		if _, err := s.PruneSubNodeIDs(ctx, q); err != nil {
+			return 0, err
+		}
+	}
+	return n, nil
+}
+
+// PruneSubNodeIDs drops ids of nodes that no longer exist from every
+// subscription's manual selection. Returns the number of subs changed.
+func (s *Store) PruneSubNodeIDs(ctx context.Context, q Querier) (int64, error) {
+	res, err := q.ExecContext(ctx, `UPDATE subs SET node_ids_json = COALESCE((
+		SELECT json_group_array(j.value) FROM json_each(subs.node_ids_json) j
+		WHERE j.value IN (SELECT id FROM nodes)), '[]')
+	WHERE EXISTS (SELECT 1 FROM json_each(subs.node_ids_json) j WHERE j.value NOT IN (SELECT id FROM nodes))`)
+	if err != nil {
+		return 0, err
+	}
 	return res.RowsAffected()
 }
 

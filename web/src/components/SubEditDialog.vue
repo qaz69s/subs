@@ -35,6 +35,11 @@ const nodeList = computed(() => {
   const q = nodeQ.value.trim().toLowerCase()
   return (props.nodes || []).filter((n) => !q || n.name.toLowerCase().includes(q) || n.tags.some((x) => x.toLowerCase().includes(q)))
 })
+// Ignore ids of nodes that were deleted since this sub was saved.
+const liveNodeIds = computed(() => {
+  const have = new Set((props.nodes || []).map((n) => n.id))
+  return f.node_ids.filter((id) => have.has(id))
+})
 function toggleTag(tg) {
   const i = f.scope_tags.indexOf(tg)
   i >= 0 ? f.scope_tags.splice(i, 1) : f.scope_tags.push(tg)
@@ -58,7 +63,7 @@ function validate() {
   Object.keys(errors).forEach((k) => delete errors[k])
   if (!f.name.trim()) errors.name = t('subs.nameRequired')
   if (f.node_scope === 'groups' && !f.scope_tags.length) errors.scope = t('subs.groupsRequired')
-  if (f.node_scope === 'manual' && !f.node_ids.length) errors.scope = t('subs.nodesRequired')
+  if (f.node_scope === 'manual' && !liveNodeIds.value.length) errors.scope = t('subs.nodesRequired')
   if (!(Number(f.total) >= 0)) errors.total = t('subs.trafficInvalid')
   if (!(Number(f.used) >= 0)) errors.used = t('subs.trafficInvalid')
   return !Object.keys(errors).length
@@ -70,7 +75,7 @@ async function save() {
   serverError.value = ''
   const body = {
     name: f.name.trim(), note: f.note, template_id: 0, default_format: 'auto', node_scope: f.node_scope,
-    scope_tags: f.scope_tags, node_ids: f.node_ids, expire_at: fromLocalInput(f.expire),
+    scope_tags: f.scope_tags, node_ids: liveNodeIds.value, expire_at: fromLocalInput(f.expire),
     traffic_total: Math.round(Number(f.total) * GB), traffic_used: Math.round(Number(f.used) * GB), enabled: f.enabled,
   }
   try {
@@ -125,7 +130,7 @@ async function save() {
               <Search class="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-subtle" aria-hidden="true" />
               <input v-model="nodeQ" type="search" class="input h-8 pl-7 text-[13px]" :placeholder="t('subs.nodeSearch')" :aria-label="t('subs.nodeSearch')" />
             </div>
-            <span class="text-xs text-muted tabular-nums">{{ t('subs.selectedNodes', { n: f.node_ids.length, total: nodes.length }) }}</span>
+            <span class="text-xs text-muted tabular-nums">{{ t('subs.selectedNodes', { n: liveNodeIds.length, total: nodes.length }) }}</span>
             <button type="button" class="btn btn-sm" @click="selectVisible(true)">{{ t('common.selectAll') }}</button>
             <button type="button" class="btn btn-sm" @click="selectVisible(false)">{{ t('common.clearSelection') }}</button>
           </div>
