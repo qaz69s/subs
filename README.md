@@ -262,6 +262,25 @@ proxy-groups:
 
 ## 升级
 
+**后台一键更新（systemd 部署，1.9.0 起）**
+
+程序从 GitHub Releases（默认 `qaz69s/subs`）检查新版本。网页服务本身是受限运行的，不能改写 `/usr/local/bin`，所以由一个 root 的小服务负责安装。每台机器只需执行一次：
+
+```bash
+sudo /usr/local/bin/clash-sub -install-updater
+```
+
+之后在「设置 → 版本与更新」点「检查更新」「一键更新」：
+
+1. 网页服务下载本平台的程序（`clash-sub-linux-amd64` / `-arm64`），按 `SHA256SUMS` 校验，并备份数据库为 `backup-before-<版本>.db`；
+2. `clash-sub-update.path` 发现 `<数据目录>/update/ready.json`，触发 `clash-sub-update.service`（root）；
+3. root 服务自己再从 GitHub 取一次 `SHA256SUMS` 复核（仓库和 Token 只读 root 的环境文件，不信任网页服务提供的内容），备份当前程序为 `clash-sub.<旧版本>.bak`，替换并重启；
+4. 新版本 15 秒内没有稳定运行，就自动换回旧程序、恢复更新前的数据库并重启。
+
+私有仓库需要在 `/etc/clash-sub/clash-sub.env` 里加 `UPDATE_GITHUB_TOKEN=`（只读 Token），改仓库用 `UPDATE_REPO=owner/name`。
+
+发版：推送 `v*` 标签，GitHub Actions 会构建 amd64/arm64 并生成 Release。
+
 **Docker Compose**
 
 ```bash

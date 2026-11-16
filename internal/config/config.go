@@ -33,6 +33,13 @@ type Config struct {
 	LatencyURL     string        // LATENCY_TEST_URL
 	LatencyTimeout time.Duration // LATENCY_TIMEOUT_MS
 	UnifiedDelay   bool          // LATENCY_UNIFIED_DELAY
+
+	// Self-update from GitHub Releases. Root-owned env only, never the UI:
+	// the root updater trusts these, not the sandboxed service.
+	UpdateRepo  string // UPDATE_REPO, owner/name
+	UpdateToken string // UPDATE_GITHUB_TOKEN, only for private repos
+
+	Version string // set by main, not from env
 }
 
 func env(k, def string) string {
@@ -55,6 +62,8 @@ func Load() (*Config, error) {
 		CookieSecure:  strings.ToLower(env("COOKIE_SECURE", "auto")),
 		LatencyURL:    env("LATENCY_TEST_URL", "https://www.gstatic.com/generate_204"),
 		UnifiedDelay:  strings.EqualFold(env("LATENCY_UNIFIED_DELAY", "false"), "true"),
+		UpdateRepo:    env("UPDATE_REPO", "qaz69s/subs"),
+		UpdateToken:   strings.TrimSpace(os.Getenv("UPDATE_GITHUB_TOKEN")),
 	}
 	if u, err := url.Parse(c.LatencyURL); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, errors.New("LATENCY_TEST_URL 必须是 http(s) 地址")

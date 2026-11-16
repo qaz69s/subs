@@ -6,6 +6,7 @@ import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
 import { session } from '../session'
+import UpdatePanel from '../components/UpdatePanel.vue'
 
 const loading = ref(true)
 const saving = ref(false)
@@ -104,6 +105,7 @@ async function onFile(ev) {
   <h1 class="page-title mb-4">{{ t('settings.title') }}</h1>
   <div v-if="loading" class="max-w-3xl space-y-4"><div v-for="i in 3" :key="i" class="skeleton h-40" /></div>
   <div v-else class="max-w-3xl space-y-4">
+    <UpdatePanel />
     <form class="card" novalidate @submit.prevent="saveSettings">
       <div class="space-y-4 p-5">
         <h2 class="section-title">{{ t('settings.site') }}</h2>

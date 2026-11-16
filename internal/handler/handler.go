@@ -137,6 +137,8 @@ func (s *Server) Routes() http.Handler {
 			r.Get("/logs", s.logs)
 			r.Get("/settings", s.getSettings)
 			r.With(limitBody(16<<10)).Patch("/settings", s.patchSettings)
+			r.Get("/update", s.updateStatus)
+			r.Post("/update/apply", s.updateApply)
 			r.Get("/export", s.export)
 			r.With(limitBody(64<<20)).Post("/import", s.importBackup)
 		})

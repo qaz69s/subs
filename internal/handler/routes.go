@@ -722,3 +722,15 @@ func (s *Server) serveStatic(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-cache")
 	_, _ = w.Write(b)
 }
+
+func (s *Server) updateStatus(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.app.UpdateStatus(r.Context(), r.URL.Query().Get("check") == "1"))
+}
+
+func (s *Server) updateApply(w http.ResponseWriter, r *http.Request) {
+	if err := s.app.StartUpdate(r.Context()); err != nil {
+		s.writeErr(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, s.app.UpdateStatus(r.Context(), false))
+}

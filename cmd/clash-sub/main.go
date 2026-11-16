@@ -11,7 +11,9 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime/debug"
+	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata" // embed zoneinfo so TZ works in distroless/scratch
@@ -20,6 +22,7 @@ import (
 	"github.com/clash-sub/clash-sub/internal/handler"
 	"github.com/clash-sub/clash-sub/internal/service"
 	"github.com/clash-sub/clash-sub/internal/store"
+	"github.com/clash-sub/clash-sub/internal/updater"
 	"github.com/clash-sub/clash-sub/web"
 )
 
@@ -30,17 +33,23 @@ func main() {
 	resetAdmin := flag.Bool("reset-admin", false, "re-apply ADMIN_USER / ADMIN_PASS to the admin account, revoke all sessions, and exit")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	healthcheck := flag.Bool("healthcheck", false, "GET http://APP_LISTEN/healthz and exit 0 if healthy (for Docker HEALTHCHECK)")
+	applyUpdate := flag.Bool("apply-update", false, "(root, run by clash-sub-update.service) install a staged update and restart the service")
+	installUpdater := flag.Bool("install-updater", false, "(root) install and enable the systemd units that let the web UI update this binary")
 	backup := flag.String("backup", "", "write a consistent online snapshot of the database to this file (VACUUM INTO) and exit")
 	flag.Parse()
 	if *showVersion {
 		fmt.Println("clash-sub", version)
 		return
 	}
+	if *applyUpdate || *installUpdater {
+		os.Exit(runUpdater(*applyUpdate))
+	}
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "config error:", err)
 		os.Exit(2)
 	}
+	cfg.Version = version
 	if *healthcheck {
 		os.Exit(runHealthcheck(cfg.Listen))
 	}
@@ -185,4 +194,41 @@ func runBackup(dataDir, dst string) error {
 		return err
 	}
 	return os.Chmod(dst, 0o600) // contains subscription tokens
+}
+
+// runUpdater handles -apply-update / -install-updater. They run as root and
+// need only APP_DATA_DIR and UPDATE_* from the environment, not the full config.
+func runUpdater(apply bool) int {
+	dataDir := os.Getenv("APP_DATA_DIR")
+	if dataDir == "" {
+		dataDir = "/var/lib/clash-sub"
+	}
+	exe, err := os.Executable()
+	if err == nil {
+		exe, err = filepath.EvalSymlinks(exe)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cannot locate executable:", err)
+		return 1
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	if !apply {
+		if err := updater.Install(ctx, dataDir, exe); err != nil {
+			fmt.Fprintln(os.Stderr, "install-updater:", err)
+			return 1
+		}
+		fmt.Println("updater installed: clash-sub-update.path is watching", filepath.Join(dataDir, "update"))
+		return 0
+	}
+	repo := strings.TrimSpace(os.Getenv("UPDATE_REPO"))
+	if repo == "" {
+		repo = updater.DefaultRepo
+	}
+	c := &updater.Client{Repo: repo, Token: strings.TrimSpace(os.Getenv("UPDATE_GITHUB_TOKEN"))}
+	logf := func(f string, a ...any) { fmt.Printf(f+"\n", a...) }
+	if err := updater.Apply(ctx, c, dataDir, exe, logf); err != nil {
+		return 1
+	}
+	return 0
 }
