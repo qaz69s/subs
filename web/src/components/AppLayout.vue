@@ -45,7 +45,7 @@ async function doLogout() {
           <span v-if="it.name === 'settings' && session.updateAvailable" class="ml-auto size-2 rounded-full bg-bad" :aria-label="t('update.badge')" />
         </RouterLink>
       </nav>
-      <p v-if="session.version" class="px-4 pb-2 text-[11px] text-subtle mono">v{{ session.version }}</p>
+      <RouterLink v-if="session.version" to="/settings" class="flex items-center gap-1.5 px-4 pb-2 text-[11px] text-subtle mono">v{{ session.version }}<span v-if="session.updateAvailable" class="size-1.5 rounded-full bg-bad" :aria-label="t('update.badge')" /></RouterLink>
       <div class="border-t border-line p-2">
         <div class="flex items-center gap-1 px-1">
           <span class="min-w-0 flex-1 truncate px-1.5 text-xs text-muted">{{ session.username }}</span>

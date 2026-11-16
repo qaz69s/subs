@@ -1,13 +1,13 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RefreshCw, ArrowUpCircle, Loader2, ExternalLink } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
 import { session } from '../session'
 
-const info = ref(null)
+const info = ref(peek('/update'))
 const checking = ref(false)
 const updating = ref(false)
 const phase = ref('') // downloading | installing
@@ -63,7 +63,7 @@ function fmtDate(s) { return s ? new Date(s).toLocaleString() : '' }
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="min-w-0">
         <h2 id="upd-h" class="section-title">{{ t('update.title') }}</h2>
-        <p class="hint">{{ t('update.current') }} <span class="mono">{{ info?.current || '…' }}</span><template v-if="info"> · {{ info.platform }} · {{ info.repo }}</template></p>
+        <p class="hint flex items-center gap-1.5">{{ t('update.current') }} <span class="mono">{{ session.version || info?.current }}</span><span v-if="session.updateAvailable" class="size-2 rounded-full bg-bad" :aria-label="t('update.badge')" /></p>
       </div>
       <button type="button" class="btn" :disabled="checking || updating" @click="load(true)">
         <Loader2 v-if="checking" class="size-4 animate-spin" aria-hidden="true" /><RefreshCw v-else class="size-4" aria-hidden="true" />{{ t('update.check') }}
