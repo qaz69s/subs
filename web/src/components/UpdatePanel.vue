@@ -14,7 +14,12 @@ let timer = null
 
 async function load(check = false) {
   checking.value = check
-  try { info.value = await api.get('/update' + (check ? '?check=1' : '')) } catch (e) { if (check) toast.error(e.message) } finally { checking.value = false }
+  try {
+    const r = await api.get('/update' + (check ? '?check=1' : ''))
+    info.value = r
+    if (check && r.check_error) toast.error(r.check_error)
+    else if (check && !r.available) toast.success(t('update.upToDate'))
+  } catch (e) { if (check) toast.error(e.message) } finally { checking.value = false }
 }
 
 onMounted(() => load(false))
@@ -64,8 +69,7 @@ function fmtDate(s) { return s ? new Date(s).toLocaleString() : '' }
     </div>
 
     <template v-if="info">
-      <p v-if="info.check_error" class="field-error">{{ info.check_error }}</p>
-      <div v-else-if="info.available" class="space-y-3 rounded-lg border border-line p-4">
+      <div v-if="info.available && !info.check_error" class="space-y-3 rounded-lg border border-line p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="text-sm"><ArrowUpCircle class="mr-1 inline size-4 align-[-3px] text-accent-text" aria-hidden="true" />{{ t('update.available', { v: latest.version }) }}<span v-if="latest.published_at" class="text-muted"> · {{ fmtDate(latest.published_at) }}</span></p>
           <div class="flex gap-2">
@@ -79,7 +83,6 @@ function fmtDate(s) { return s ? new Date(s).toLocaleString() : '' }
         <p v-if="!info.updater_installed" class="hint">{{ t('update.notInstalled') }} <code class="mono">sudo /usr/local/bin/clash-sub -install-updater</code></p>
         <p v-else class="hint">{{ t('update.howItWorks') }}</p>
       </div>
-      <p v-else-if="info.checked_at" class="text-sm text-muted">{{ t('update.upToDate') }}</p>
       <p v-if="info.last_result && !updating" class="hint" :class="info.last_result.ok ? '' : 'text-bad'">{{ t('update.last') }}{{ info.last_result.message }}（{{ fmtDate(info.last_result.at) }}）</p>
     </template>
   </section>

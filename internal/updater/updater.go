@@ -100,10 +100,7 @@ func (c *Client) get(ctx context.Context, url, accept string) (*http.Response, e
 		_ = resp.Body.Close()
 		switch resp.StatusCode {
 		case http.StatusNotFound:
-			if c.Token == "" {
-				return nil, errors.New("找不到仓库或还没有发布版本（私有仓库需要在设置里填写 GitHub Token）")
-			}
-			return nil, errors.New("找不到仓库或还没有发布版本")
+			return nil, errors.New("暂时没有可用的新版本")
 		case http.StatusUnauthorized:
 			return nil, errors.New("GitHub Token 无效或已过期")
 		case http.StatusForbidden, http.StatusTooManyRequests:
