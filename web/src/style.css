@@ -83,6 +83,18 @@
   color-scheme: dark;
 }
 
+/* Colour themes (Settings → 外观). Default indigo = :root / .dark above. */
+:root[data-palette="nord"] { --bg: #eceff4; --surface: #f8f9fb; --surface-2: #e5e9f0; --hover: #e5e9f0; --line: #d8dee9; --line-strong: #c2cad8; --fg: #2e3440; --muted: #4c566a; --subtle: #4c566a; --accent: #4c6f99; --accent-hover: #3f5f86; --accent-fg: #ffffff; --accent-soft: #e3eaf3; --accent-text: #3f6390; --ring: #81a1c1; }
+:root.dark[data-palette="nord"] { --bg: #2e3440; --surface: #3b4252; --surface-2: #434c5e; --hover: #434c5e; --line: #4c566a; --line-strong: #5b6680; --fg: #eceff4; --muted: #c0c8d6; --subtle: #c0c8d6; --accent: #88c0d0; --accent-hover: #8fbcbb; --accent-fg: #2e3440; --accent-soft: #34495a; --accent-text: #88c0d0; --ring: #88c0d0; }
+:root[data-palette="dracula"] { --bg: #f8f7fc; --surface: #ffffff; --surface-2: #f1effa; --hover: #efecf8; --line: #e2def0; --line-strong: #cfc9e3; --fg: #1e1b2e; --muted: #565170; --subtle: #565170; --accent: #7c3aed; --accent-hover: #6d28d9; --accent-fg: #ffffff; --accent-soft: #f3ecff; --accent-text: #6d28d9; --ring: #ff79c6; }
+:root.dark[data-palette="dracula"] { --bg: #22212c; --surface: #282a36; --surface-2: #303241; --hover: #343746; --line: #3c3f52; --line-strong: #4d5068; --fg: #f8f8f2; --muted: #bfbfd0; --subtle: #bfbfd0; --accent: #bd93f9; --accent-hover: #caa6fa; --accent-fg: #22212c; --accent-soft: #33294a; --accent-text: #d4b8ff; --ring: #ff79c6; }
+:root[data-palette="forest"] { --bg: #f6f8f6; --surface: #ffffff; --surface-2: #eef3ef; --hover: #eaf1ec; --line: #dbe5de; --line-strong: #c4d3c8; --fg: #0f1a13; --muted: #4a5a4f; --subtle: #4a5a4f; --accent: #15803d; --accent-hover: #166534; --accent-fg: #ffffff; --accent-soft: #e8f5ec; --accent-text: #166534; --ring: #22c55e; }
+:root.dark[data-palette="forest"] { --bg: #0d1410; --surface: #121b16; --surface-2: #18241d; --hover: #1c2a22; --line: #24352b; --line-strong: #335040; --fg: #ecf5ef; --muted: #a3b8aa; --subtle: #a3b8aa; --accent: #22c55e; --accent-hover: #4ade80; --accent-fg: #052e16; --accent-soft: #0f2a1a; --accent-text: #86efac; --ring: #4ade80; }
+:root[data-palette="rose"] { --bg: #fdf8f9; --surface: #ffffff; --surface-2: #faf0f2; --hover: #f8ecef; --line: #f0dde2; --line-strong: #e3c5cd; --fg: #1f1216; --muted: #6b4f57; --subtle: #6b4f57; --accent: #e11d48; --accent-hover: #be123c; --accent-fg: #ffffff; --accent-soft: #ffe4ea; --accent-text: #be123c; --ring: #fb7185; }
+:root.dark[data-palette="rose"] { --bg: #140c0f; --surface: #1c1115; --surface-2: #24161b; --hover: #2a1a20; --line: #3a2229; --line-strong: #52313b; --fg: #fdf2f4; --muted: #c4a7af; --subtle: #c4a7af; --accent: #e11d48; --accent-hover: #f43f5e; --accent-fg: #ffffff; --accent-soft: #3a1220; --accent-text: #fda4af; --ring: #fb7185; }
+:root[data-palette="amber"] { --bg: #fcfaf5; --surface: #ffffff; --surface-2: #f7f2e7; --hover: #f5eedf; --line: #ebe1cc; --line-strong: #dccdae; --fg: #1c1709; --muted: #5f5640; --subtle: #5f5640; --accent: #b45309; --accent-hover: #92400e; --accent-fg: #ffffff; --accent-soft: #fef3c7; --accent-text: #92400e; --ring: #f59e0b; }
+:root.dark[data-palette="amber"] { --bg: #13100a; --surface: #1a160e; --surface-2: #221d13; --hover: #282216; --line: #352d1d; --line-strong: #4d4129; --fg: #fbf7ee; --muted: #bfb39a; --subtle: #bfb39a; --accent: #f59e0b; --accent-hover: #fbbf24; --accent-fg: #1c1709; --accent-soft: #3a2a08; --accent-text: #fcd34d; --ring: #fbbf24; }
+
 @theme inline {
   --breakpoint-3xl: 120rem;
   --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";

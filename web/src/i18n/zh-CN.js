@@ -2,7 +2,7 @@
 export default {
   app: { name: 'Clash 订阅管理', skip: '跳到主要内容' },
   nav: { dashboard: '仪表盘', nodes: '节点', subs: '订阅', templates: '配置', settings: '设置', logout: '退出登录', menu: '导航' },
-  theme: { system: '跟随系统', light: '浅色', dark: '深色', toggle: '切换主题（当前：{mode}）' },
+  theme: { system: '跟随系统', light: '浅色', dark: '深色', appearance: '外观', mode: '明暗', palette: '主题配色', paletteHint: '只保存在当前浏览器。', indigo: '默认靛蓝', nord: 'Nord', dracula: 'Dracula', forest: '森林', rose: '玫瑰', amber: '琥珀', toggle: '切换主题（当前：{mode}）' },
   common: {
     save: '保存', cancel: '取消', delete: '删除', edit: '编辑', create: '新建', add: '添加', close: '关闭',
     confirm: '确认', copy: '复制', copied: '已复制到剪贴板', copyFailed: '复制失败，请手动复制',

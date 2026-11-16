@@ -7,6 +7,7 @@ import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
 import { session } from '../session'
 import UpdatePanel from '../components/UpdatePanel.vue'
+import { themeMode, setTheme, palette, palettes, setPalette } from '../composables/theme'
 
 const loading = ref(true)
 const saving = ref(false)
@@ -106,6 +107,33 @@ async function onFile(ev) {
   <div v-if="loading" class="max-w-3xl space-y-4"><div v-for="i in 3" :key="i" class="skeleton h-40" /></div>
   <div v-else class="stagger max-w-3xl space-y-4">
     <UpdatePanel />
+    <section class="card space-y-4 p-5" aria-labelledby="look-h">
+      <h2 id="look-h" class="section-title">{{ t('theme.appearance') }}</h2>
+      <div>
+        <p class="label">{{ t('theme.mode') }}</p>
+        <div class="inline-flex rounded-lg bg-surface-2 p-1" role="radiogroup" :aria-label="t('theme.mode')">
+          <button v-for="m in ['system', 'light', 'dark']" :key="m" type="button" role="radio" :aria-checked="themeMode === m"
+            class="h-8 rounded-md px-3 text-[13px] font-medium transition-colors" :class="themeMode === m ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
+            @click="setTheme(m)">{{ t('theme.' + m) }}</button>
+        </div>
+      </div>
+      <div>
+        <p class="label">{{ t('theme.palette') }}</p>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" :aria-label="t('theme.palette')">
+          <button v-for="p in palettes" :key="p.id" type="button" role="radio" :aria-checked="palette === p.id"
+            class="flex h-11 items-center gap-2.5 rounded-lg border px-3 text-sm font-medium transition-all active:scale-[0.97]"
+            :class="palette === p.id ? 'border-accent bg-accent-soft text-accent-text' : 'border-line hover:border-line-strong'"
+            @click="setPalette(p.id)">
+            <span class="relative size-5 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10" aria-hidden="true">
+              <span class="absolute inset-0" :style="{ background: p.swatch[0] }" />
+              <span class="absolute inset-y-0 right-0 w-1/2" :style="{ background: p.swatch[1] }" />
+            </span>
+            {{ t('theme.' + p.id) }}
+          </button>
+        </div>
+        <p class="hint">{{ t('theme.paletteHint') }}</p>
+      </div>
+    </section>
     <form class="card" novalidate @submit.prevent="saveSettings">
       <div class="space-y-4 p-5">
         <h2 class="section-title">{{ t('settings.site') }}</h2>
