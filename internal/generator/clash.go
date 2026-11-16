@@ -149,7 +149,7 @@ func Clash(tpl string, nodes []*model.Node) ([]byte, error) {
 	proxies := &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
 	proxies.Content = make([]*yaml.Node, 0, len(nodes))
 	for i, n := range nodes {
-		proxies.Content = append(proxies.Content, proxyNode(n, names[i]))
+		proxies.Content = append(proxies.Content, proxyNode(withWSSNI(n), names[i]))
 	}
 	if len(nodes) == 0 {
 		proxies.Style = yaml.FlowStyle
@@ -354,6 +354,22 @@ func init() {
 	} {
 		keyOrder[k] = i + 1
 	}
+}
+
+// withWSSNI returns n, or a copy with servername taken from the ws Host
+// header for vmess/vless over wss that lacks one. Stored nodes are untouched.
+func withWSSNI(n *model.Node) *model.Node {
+	s := parser.WSHostSNI(n.Type, n.Params)
+	if s == "" {
+		return n
+	}
+	c := *n
+	c.Params = make(map[string]any, len(n.Params)+1)
+	for k, v := range n.Params {
+		c.Params[k] = v
+	}
+	c.Params["servername"] = s
+	return &c
 }
 
 func proxyNode(n *model.Node, name string) *yaml.Node {

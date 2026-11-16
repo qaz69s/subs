@@ -197,6 +197,8 @@ func encodeStd(n *model.Node, scheme string, user *url.Userinfo, sniKey string) 
 	if tls {
 		if s := pstr(p, sniKey); s != "" {
 			q.Set("sni", s)
+		} else if s := WSHostSNI(n.Type, p); s != "" {
+			q.Set("sni", s)
 		}
 		if fp := pstr(p, "client-fingerprint"); fp != "" {
 			q.Set("fp", fp)
@@ -231,6 +233,9 @@ func encodeVmess(n *model.Node) (string, error) {
 	if pbool(p, "tls") {
 		j["tls"] = "tls"
 		j["sni"] = pstr(p, "servername")
+		if j["sni"] == "" {
+			j["sni"] = WSHostSNI(n.Type, p)
+		}
 		if fp := pstr(p, "client-fingerprint"); fp != "" {
 			j["fp"] = fp
 		}

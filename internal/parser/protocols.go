@@ -151,6 +151,7 @@ func parseVmess(link string) (*model.Node, error) {
 	if err := transportOpts(p, strings.ToLower(q.Get("type")), q.Get("host"), q.Get("path"), q.Get("serviceName"), q.Get("headerType")); err != nil {
 		return nil, err
 	}
+	fillWSSNI(model.TypeVmess, p)
 	return &model.Node{Name: fragmentName(u), Type: model.TypeVmess, Server: host, Port: port, Params: p}, nil
 }
 
@@ -239,6 +240,7 @@ func parseVless(link string) (*model.Node, error) {
 	if err := transportOpts(p, strings.ToLower(q.Get("type")), q.Get("host"), q.Get("path"), q.Get("serviceName"), q.Get("headerType")); err != nil {
 		return nil, err
 	}
+	fillWSSNI(model.TypeVless, p)
 	return &model.Node{Name: fragmentName(u), Type: model.TypeVless, Server: host, Port: port, Params: p}, nil
 }
 

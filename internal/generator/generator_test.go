@@ -368,6 +368,14 @@ func TestAllTypesYAMLPassThrough(t *testing.T) {
 	}
 	for i := range src.Proxies {
 		want, got := parser.NormalizeMap(src.Proxies[i]), parser.NormalizeMap(c.Proxies[i])
+		// The only allowed addition: wss vmess/vless without servername gets the ws Host as SNI.
+		if _, had := want["servername"]; !had && got["network"] == "ws" && got["tls"] == true {
+			if want["type"] == "vmess" || want["type"] == "vless" {
+				if h, _ := got["ws-opts"].(map[string]any)["headers"].(map[string]any)["Host"].(string); h != "" && got["servername"] == h {
+					delete(got, "servername")
+				}
+			}
+		}
 		if !reflect.DeepEqual(want, got) {
 			t.Errorf("proxy %d (%v) changed:\nwant %v\ngot  %v", i, want["name"], want, got)
 		}
