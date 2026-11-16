@@ -42,6 +42,7 @@ async function doLogout() {
           <span class="nav-bar" :class="{ on: active(it) }" aria-hidden="true" />
           <component :is="it.icon" class="size-4 transition-transform duration-200" :class="active(it) ? 'text-accent-text' : ''" aria-hidden="true" />
           {{ t('nav.' + it.name) }}
+          <span v-if="it.name === 'settings' && session.updateAvailable" class="ml-auto size-2 rounded-full bg-bad" :aria-label="t('update.badge')" />
         </RouterLink>
       </nav>
       <p v-if="session.version" class="px-4 pb-2 text-[11px] text-subtle mono">v{{ session.version }}</p>
@@ -72,7 +73,10 @@ async function doLogout() {
         class="flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
         :class="active(it) ? 'text-accent-text' : 'text-muted'"
         :aria-current="active(it) ? 'page' : undefined">
-        <component :is="it.icon" class="size-5 transition-transform duration-200" :class="active(it) ? 'scale-110' : ''" aria-hidden="true" />
+        <span class="relative">
+          <component :is="it.icon" class="size-5 transition-transform duration-200" :class="active(it) ? 'scale-110' : ''" aria-hidden="true" />
+          <span v-if="it.name === 'settings' && session.updateAvailable" class="absolute -right-1 -top-0.5 size-2 rounded-full bg-bad ring-2 ring-surface" :aria-label="t('update.badge')" />
+        </span>
         <span class="truncate">{{ t('nav.' + it.name) }}</span>
       </RouterLink>
     </nav>

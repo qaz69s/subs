@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { Plus, Upload, CloudDownload, Search, Pencil, Trash2, Gauge, ArrowUp, ArrowDown, Loader2, X, Cloud, Eye, EyeOff } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -47,6 +47,7 @@ async function load() {
     loading.value = false
   }
 }
+{ const c = peek('/nodes'); if (c) { nodes.value = c.items; tags.value = c.tags; loading.value = false } }
 onMounted(load)
 
 const filtered = computed(() => {

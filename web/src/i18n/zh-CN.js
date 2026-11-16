@@ -125,7 +125,7 @@ export default {
     invalidNumber: '请输入有效的数字', rangeError: '取值范围：{min}~{max}', urlInvalid: '必须是 http(s):// 开头的地址',
   },
   update: {
-    title: '版本与更新', current: '当前版本', check: '检查更新', upToDate: '已经是最新版本。',
+    title: '版本与更新', badge: '有新版本', current: '当前版本', check: '检查更新', upToDate: '已经是最新版本。',
     available: '有新版本 {v}', notes: '更新说明', now: '一键更新', downloading: '下载并校验中…', installing: '正在安装并重启…',
     confirmTitle: '更新程序', confirmMsg: '将从 {from} 更新到 {to}。会先备份数据库和当前程序，服务重启期间（几秒）订阅暂时无法访问；新版本启动失败会自动回滚。继续吗？',
     done: '已更新到 {v}', timeout: '更新超时，请刷新页面查看状态', last: '上次更新：',

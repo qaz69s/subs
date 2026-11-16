@@ -78,6 +78,7 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 			out["authenticated"] = true
 			out["username"] = user
 			out["version"] = s.cfg.Version
+			out["update_available"] = s.app.UpdateAvailable()
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

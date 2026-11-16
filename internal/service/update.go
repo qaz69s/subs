@@ -32,6 +32,7 @@ type updateState struct {
 	checkErr  string
 	staging   bool
 	stageErr  string
+	checking  bool
 }
 
 var upd updateState
@@ -40,23 +41,17 @@ func (a *App) updClient() *updater.Client {
 	return &updater.Client{Repo: a.cfg.UpdateRepo, Token: a.cfg.UpdateToken}
 }
 
-// UpdateStatus returns cached state; force re-checks GitHub (cached 10 min otherwise).
+// UpdateStatus returns cached state at once; force re-checks GitHub and waits.
 func (a *App) UpdateStatus(ctx context.Context, force bool) UpdateInfo {
-	upd.mu.Lock()
-	stale := time.Since(upd.checkedAt) > 10*time.Minute
-	upd.mu.Unlock()
-	if force || stale {
-		cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
-		r, err := a.updClient().Latest(cctx, "")
-		cancel()
+	if force {
+		a.checkLatest(ctx)
+	} else {
 		upd.mu.Lock()
-		upd.checkedAt = time.Now()
-		if err != nil {
-			upd.checkErr = err.Error()
-		} else {
-			upd.latest, upd.checkErr = r, ""
-		}
+		stale := time.Since(upd.checkedAt) > updateCheckEvery
 		upd.mu.Unlock()
+		if stale {
+			go a.checkLatest(context.Background()) // never make the page wait on GitHub
+		}
 	}
 	upd.mu.Lock()
 	defer upd.mu.Unlock()
@@ -74,6 +69,54 @@ func (a *App) UpdateStatus(ctx context.Context, force bool) UpdateInfo {
 		info.Available = updater.Newer(upd.latest.Version, a.cfg.Version) && upd.latest.HasAsset
 	}
 	return info
+}
+
+const updateCheckEvery = 6 * time.Hour
+
+// checkLatest asks GitHub for the newest release; concurrent calls collapse into one.
+func (a *App) checkLatest(ctx context.Context) {
+	upd.mu.Lock()
+	if upd.checking {
+		upd.mu.Unlock()
+		return
+	}
+	upd.checking = true
+	upd.mu.Unlock()
+	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	r, err := a.updClient().Latest(cctx, "")
+	cancel()
+	upd.mu.Lock()
+	upd.checking = false
+	upd.checkedAt = time.Now()
+	if err != nil {
+		upd.checkErr = err.Error()
+	} else {
+		upd.latest, upd.checkErr = r, ""
+	}
+	upd.mu.Unlock()
+}
+
+// UpdateAvailable reports the cached result of the last background check.
+func (a *App) UpdateAvailable() bool {
+	upd.mu.Lock()
+	defer upd.mu.Unlock()
+	return upd.latest != nil && upd.latest.HasAsset && updater.Newer(upd.latest.Version, a.cfg.Version)
+}
+
+// updateWatcher checks for a new release shortly after start and then every few hours.
+func (a *App) updateWatcher() {
+	defer a.wg.Done()
+	t := time.NewTimer(30 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-a.stopped:
+			return
+		case <-t.C:
+			a.checkLatest(context.Background())
+			t.Reset(updateCheckEvery)
+		}
+	}
 }
 
 // StartUpdate downloads + verifies the latest release in the background and

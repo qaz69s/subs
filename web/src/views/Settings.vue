@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { Download, Upload, Loader2 } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -19,6 +19,7 @@ const pwBusy = ref(false)
 const fileInput = ref(null)
 const importing = ref(false)
 
+{ const c = peek('/settings'); if (c) { Object.assign(s, c); loading.value = false } }
 onMounted(async () => {
   try {
     Object.assign(s, await api.get('/settings'))

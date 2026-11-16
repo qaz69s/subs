@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Plus, Pencil, Copy, Trash2, Lock, Eye, Link2 } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -23,6 +23,7 @@ async function load() {
     loading.value = false
   }
 }
+{ const c = peek('/templates'); if (c) { items.value = c.items; loading.value = false } }
 onMounted(load)
 
 async function duplicate(tp) {

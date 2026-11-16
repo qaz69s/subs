@@ -10,6 +10,21 @@ export class ApiError extends Error {
   }
 }
 
+// Last good copy of list pages, kept for this browser tab, so a refresh can
+// paint straight away and update quietly when the network answers.
+const CACHE_PREFIX = 'clash-sub.cache:'
+const CACHED = new Set(['/stats', '/nodes', '/subs', '/templates', '/settings'])
+export function peek(path) {
+  try { const v = sessionStorage.getItem(CACHE_PREFIX + path); return v ? JSON.parse(v) : null } catch { return null }
+}
+function remember(path, data) {
+  if (!CACHED.has(path)) return
+  try { sessionStorage.setItem(CACHE_PREFIX + path, JSON.stringify(data)) } catch { /* full or private mode */ }
+}
+export function clearCache() {
+  try { Object.keys(sessionStorage).filter((k) => k.startsWith(CACHE_PREFIX)).forEach((k) => sessionStorage.removeItem(k)) } catch { /* ignore */ }
+}
+
 let onUnauthorized = () => {}
 export function setUnauthorizedHandler(fn) { onUnauthorized = fn }
 
@@ -38,11 +53,12 @@ async function request(method, path, body, { raw = false } = {}) {
     try { data = await res.json() } catch { data = null }
   }
   if (!res.ok) {
-    if (res.status === 401 && path !== '/auth/login') onUnauthorized()
+    if (res.status === 401 && path !== '/auth/login') { clearCache(); onUnauthorized() }
     throw new ApiError((data && data.error) || `${t('common.unknownError')} (HTTP ${res.status})`, {
       status: res.status, code: data && data.code, issues: data && data.issues, retryAfter: data && data.retry_after,
     })
   }
+  if (method === 'GET') remember(path, data)
   return data
 }
 

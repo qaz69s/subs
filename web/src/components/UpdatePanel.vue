@@ -5,6 +5,7 @@ import { api } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
+import { session } from '../session'
 
 const info = ref(null)
 const checking = ref(false)
@@ -17,6 +18,7 @@ async function load(check = false) {
   try {
     const r = await api.get('/update' + (check ? '?check=1' : ''))
     info.value = r
+    session.updateAvailable = !!r.available && !r.check_error
     if (check && r.check_error) toast.error(r.check_error)
     else if (check && !r.available) toast.success(t('update.upToDate'))
   } catch (e) { if (check) toast.error(e.message) } finally { checking.value = false }

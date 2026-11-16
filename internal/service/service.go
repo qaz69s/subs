@@ -213,9 +213,10 @@ func (a *App) Version() uint64 { return a.version.Load() }
 // Start launches background workers (access log writer, sync scheduler,
 // housekeeping). Stop waits for them.
 func (a *App) Start() {
-	a.wg.Add(2)
+	a.wg.Add(3)
 	go a.logWorker()
 	go a.scheduler()
+	go a.updateWatcher()
 }
 
 // Stop flushes logs and stops workers.

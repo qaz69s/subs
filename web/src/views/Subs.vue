@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { Plus, Search, Copy, QrCode, Pencil, RotateCcw, Trash2, Eye, CalendarClock, Activity, Layers, ExternalLink, Info, TriangleAlert } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -34,6 +34,7 @@ async function load() {
     loading.value = false
   }
 }
+{ const s = peek('/subs'), n = peek('/nodes'); if (s && n) { subs.value = s.items; nodes.value = n.items; tags.value = n.tags; loading.value = false } }
 onMounted(load)
 
 const filtered = computed(() => {

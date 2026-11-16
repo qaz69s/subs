@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { Server, Link2, Download, CalendarClock, TriangleAlert, ArrowRight } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { fmtDate, fmtRelative } from '../composables/format'
@@ -24,6 +24,7 @@ async function load() {
     loading.value = false
   }
 }
+{ const c = peek('/stats'); if (c) { stats.value = c; loading.value = false } }
 onMounted(load)
 
 const maxHour = computed(() => Math.max(1, ...(stats.value?.hourly || []).map((h) => h.count)))
