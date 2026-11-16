@@ -7,6 +7,7 @@ import { toast } from '../composables/toast'
 import { fmtDate, fmtRelative } from '../composables/format'
 import Modal from '../components/Modal.vue'
 import EmptyState from '../components/EmptyState.vue'
+import CountUp from '../components/CountUp.vue'
 
 const stats = ref(null)
 const loading = ref(true)
@@ -64,16 +65,16 @@ async function openLogs() {
   </div>
 
   <!-- Stat cards -->
-  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" :class="loading ? '' : 'stagger'">
     <template v-if="loading">
       <div v-for="i in 4" :key="i" class="card p-4"><div class="skeleton h-4 w-20" /><div class="skeleton mt-3 h-7 w-12" /><div class="skeleton mt-2 h-3 w-24" /></div>
     </template>
-    <component :is="c.to ? 'RouterLink' : 'div'" v-for="c in cards" v-else :key="c.label" :to="c.to" class="card block min-w-0 p-4 transition-colors" :class="c.to ? 'hover:border-line-strong' : ''">
+    <component :is="c.to ? 'RouterLink' : 'div'" v-for="c in cards" v-else :key="c.label" :to="c.to" class="card block min-w-0 p-4" :class="c.to ? 'card-lift' : ''">
       <div class="flex items-center justify-between gap-2 text-[13px] text-muted">
         <span class="truncate">{{ c.label }}</span>
         <component :is="c.icon" class="size-4 shrink-0" :class="c.warn ? 'text-warn' : ''" aria-hidden="true" />
       </div>
-      <div class="mt-2 text-2xl font-semibold tabular-nums tracking-tight" :class="c.warn ? 'text-warn' : ''">{{ c.value }}</div>
+      <div class="mt-2 text-2xl font-semibold tabular-nums tracking-tight" :class="c.warn ? 'text-warn' : ''"><CountUp :value="c.value" /></div>
       <div class="mt-0.5 truncate text-xs text-muted">{{ c.sub }}</div>
     </component>
   </div>
@@ -86,7 +87,7 @@ async function openLogs() {
       <div v-else class="mt-4">
         <div class="flex h-36 items-end gap-[3px]" role="img" :aria-label="t('dashboard.chartTitle') + '：' + stats.pulls_24h">
           <div v-for="h in stats.hourly" :key="h.hour" class="group relative flex h-full min-w-0 flex-1 items-end">
-            <div class="w-full rounded-t-[3px] transition-colors" :class="h.count ? 'bg-accent/80 group-hover:bg-accent' : 'bg-surface-2'" :style="{ height: Math.max(h.count ? 6 : 3, (h.count / maxHour) * 100) + '%' }" />
+            <div class="bar-grow w-full rounded-t-[3px] transition-colors" :class="h.count ? 'bg-accent/80 group-hover:bg-accent' : 'bg-surface-2'" :style="{ height: Math.max(h.count ? 6 : 3, (h.count / maxHour) * 100) + '%' }" />
             <span class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-fg px-1.5 py-0.5 text-[11px] text-bg group-hover:block">{{ hourLabel(h.hour) }} · {{ h.count }}</span>
           </div>
         </div>

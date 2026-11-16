@@ -11,7 +11,13 @@ function apply() {
 mq.addEventListener('change', apply)
 apply()
 
+let animTimer = 0
 export function setTheme(mode) {
+  // Cross-fade colours while switching (skipped for reduced motion via CSS).
+  const root = document.documentElement
+  root.classList.add('theme-anim')
+  clearTimeout(animTimer)
+  animTimer = setTimeout(() => root.classList.remove('theme-anim'), 400)
   themeMode.value = mode
   try { localStorage.setItem(KEY, mode) } catch { /* private mode */ }
   apply()

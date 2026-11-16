@@ -138,6 +138,8 @@
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-3 h-9 text-sm font-medium text-fg whitespace-nowrap select-none transition-colors;
   }
+  .btn { transition-property: color, background-color, border-color, transform, box-shadow; transition-duration: 150ms; }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:hover:not(:disabled) { background: var(--hover); }
   .btn:disabled { opacity: 0.55; }
   .btn-sm { @apply h-8 px-2.5 text-[13px]; }
@@ -149,6 +151,8 @@
   .icon-btn {
     @apply relative inline-flex items-center justify-center rounded-lg size-8 text-muted transition-colors shrink-0;
   }
+  .icon-btn { transition-property: color, background-color, transform; transition-duration: 150ms; }
+  .icon-btn:active:not(:disabled) { transform: scale(0.9); }
   .icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--fg); }
   .icon-btn.danger:hover:not(:disabled) { color: var(--bad); }
   .input {
@@ -178,6 +182,64 @@
     background: var(--fg); color: var(--bg);
   }
   .tooltip.show { opacity: 1; }
+}
+
+/* ---------- Motion ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+:root { --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* Page change */
+.page-enter-active { transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.page-leave-active { transition: opacity 90ms ease-in; }
+.page-enter-from { opacity: 0; transform: translateY(6px); }
+.page-leave-to { opacity: 0; }
+
+/* Lists and grids: children rise in one after another */
+.stagger > * { animation: fade-up 360ms var(--ease-out) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 35ms; }
+.stagger > *:nth-child(3) { animation-delay: 70ms; }
+.stagger > *:nth-child(4) { animation-delay: 105ms; }
+.stagger > *:nth-child(5) { animation-delay: 140ms; }
+.stagger > *:nth-child(6) { animation-delay: 175ms; }
+.stagger > *:nth-child(7) { animation-delay: 210ms; }
+.stagger > *:nth-child(8) { animation-delay: 245ms; }
+.stagger > *:nth-child(9) { animation-delay: 280ms; }
+.stagger > *:nth-child(10) { animation-delay: 315ms; }
+.stagger > *:nth-child(n+11) { animation-delay: 350ms; }
+
+/* Clickable cards lift on hover */
+.card-lift { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms; }
+@media (hover: hover) {
+  .card-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--line-strong); }
+}
+
+/* Dialogs: fade the backdrop, scale the panel (slide up as a sheet on phones) */
+.modal-enter-active, .modal-leave-active { transition: opacity 220ms var(--ease-out); }
+.modal-enter-active .modal-panel, .modal-leave-active .modal-panel { transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out); }
+.modal-leave-active, .modal-leave-active .modal-panel { transition-duration: 150ms; transition-timing-function: ease-in; }
+.modal-enter-from, .modal-leave-to { opacity: 0; }
+.modal-enter-from .modal-panel, .modal-leave-to .modal-panel { transform: translateY(40px); }
+@media (min-width: 640px) {
+  .modal-enter-from .modal-panel, .modal-leave-to .modal-panel { transform: translateY(8px) scale(0.97); opacity: 0; }
+}
+
+/* Sidebar active indicator */
+.nav-bar { position: absolute; left: -0.5rem; top: 50%; width: 3px; height: 1.1rem; border-radius: 0 3px 3px 0; background: var(--accent); transform: translateY(-50%) scaleY(0); transition: transform 220ms var(--ease-out); }
+.nav-bar.on { transform: translateY(-50%) scaleY(1); }
+.nav-item:hover svg { transform: translateX(1px); }
+
+/* Chart bars grow from the bottom */
+.bar-grow { transform-origin: bottom; animation: grow-y 600ms var(--ease-out) backwards; }
+
+/* Theme switch cross-fade */
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .bar-grow { animation: none !important; }
+  .card-lift:hover { transform: none; }
 }
 
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }

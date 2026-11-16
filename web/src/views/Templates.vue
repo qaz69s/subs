@@ -55,8 +55,8 @@ const lines = (c) => c.split('\n').length
     <div v-for="i in 3" :key="i" class="card space-y-3 p-4"><div class="skeleton h-5 w-28" /><div class="skeleton h-3 w-40" /><div class="skeleton h-8 w-full" /></div>
   </div>
   <div v-else-if="!items.length" class="card"><EmptyState :title="t('templates.empty')" :hint="t('templates.emptyHint')" /></div>
-  <ul v-else class="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
-    <li v-for="tp in items" :key="tp.id" class="card flex min-w-0 flex-col p-4">
+  <ul v-else class="stagger grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+    <li v-for="tp in items" :key="tp.id" class="card card-lift flex min-w-0 flex-col p-4">
       <div class="flex items-start justify-between gap-2">
         <RouterLink :to="`/templates/${tp.id}`" class="min-w-0 truncate text-[15px] font-semibold hover:underline underline-offset-2">{{ tp.name }}</RouterLink>
         <span class="badge shrink-0">{{ formatLabels[tp.format] || 'Mihomo' }}</span>

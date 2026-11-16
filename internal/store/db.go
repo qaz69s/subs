@@ -220,6 +220,10 @@ ALTER TABLE templates ADD COLUMN token TEXT NOT NULL DEFAULT '';
 CREATE INDEX idx_templates_token ON templates(token);
 UPDATE subs SET template_id = 0;
 `,
+	// 7: drop subs.default_format (ignored since 1.4.0's one-link output).
+	`
+ALTER TABLE subs DROP COLUMN default_format;
+`,
 }
 
 func (s *Store) migrate(ctx context.Context) error {

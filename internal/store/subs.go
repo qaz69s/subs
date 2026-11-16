@@ -10,7 +10,7 @@ import (
 	"github.com/clash-sub/clash-sub/internal/model"
 )
 
-const subCols = `id, name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, default_format, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at`
+const subCols = `id, name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at`
 
 func scanSub(sc scanner) (*model.Sub, error) {
 	var (
@@ -20,7 +20,7 @@ func scanSub(sc scanner) (*model.Sub, error) {
 		enabled            int
 		createdAt, updated int64
 	)
-	if err := sc.Scan(&s.ID, &s.Name, &s.Note, &s.Token, &s.NodeScope, &ids, &tags, &s.TemplateID, &s.DefaultFormat, &exp, &s.TrafficTotal, &s.TrafficUsed, &enabled, &createdAt, &updated); err != nil {
+	if err := sc.Scan(&s.ID, &s.Name, &s.Note, &s.Token, &s.NodeScope, &ids, &tags, &s.TemplateID, &exp, &s.TrafficTotal, &s.TrafficUsed, &enabled, &createdAt, &updated); err != nil {
 		return nil, err
 	}
 	s.NodeIDs = []int64{}
@@ -78,8 +78,8 @@ func (s *Store) InsertSub(ctx context.Context, q Querier, sub *model.Sub) error 
 		sub.CreatedAt = now.UTC().Truncate(time.Second)
 	}
 	sub.UpdatedAt = now.UTC().Truncate(time.Second)
-	res, err := q.ExecContext(ctx, `INSERT INTO subs(name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, default_format, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		sub.Name, sub.Note, sub.Token, sub.NodeScope, string(ids), string(tags), sub.TemplateID, subFormat(sub.DefaultFormat), nullUnix(sub.ExpireAt), sub.TrafficTotal, sub.TrafficUsed, boolInt(sub.Enabled), unix(sub.CreatedAt), unix(now))
+	res, err := q.ExecContext(ctx, `INSERT INTO subs(name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		sub.Name, sub.Note, sub.Token, sub.NodeScope, string(ids), string(tags), sub.TemplateID, nullUnix(sub.ExpireAt), sub.TrafficTotal, sub.TrafficUsed, boolInt(sub.Enabled), unix(sub.CreatedAt), unix(now))
 	if err != nil {
 		return err
 	}
@@ -96,8 +96,8 @@ func (s *Store) UpdateSub(ctx context.Context, q Querier, sub *model.Sub) error 
 	tags, _ := json.Marshal(nonNilTags(sub.ScopeTags))
 	now := time.Now()
 	sub.UpdatedAt = now.UTC().Truncate(time.Second)
-	res, err := q.ExecContext(ctx, `UPDATE subs SET name=?, note=?, token=?, node_scope=?, node_ids_json=?, scope_tags_json=?, template_id=?, default_format=?, expire_at=?, traffic_total=?, traffic_used=?, enabled=?, updated_at=? WHERE id=?`,
-		sub.Name, sub.Note, sub.Token, sub.NodeScope, string(ids), string(tags), sub.TemplateID, subFormat(sub.DefaultFormat), nullUnix(sub.ExpireAt), sub.TrafficTotal, sub.TrafficUsed, boolInt(sub.Enabled), unix(now), sub.ID)
+	res, err := q.ExecContext(ctx, `UPDATE subs SET name=?, note=?, token=?, node_scope=?, node_ids_json=?, scope_tags_json=?, template_id=?, expire_at=?, traffic_total=?, traffic_used=?, enabled=?, updated_at=? WHERE id=?`,
+		sub.Name, sub.Note, sub.Token, sub.NodeScope, string(ids), string(tags), sub.TemplateID, nullUnix(sub.ExpireAt), sub.TrafficTotal, sub.TrafficUsed, boolInt(sub.Enabled), unix(now), sub.ID)
 	if err != nil {
 		return err
 	}
@@ -139,12 +139,4 @@ func nonNilIDs(ids []int64) []int64 {
 		return []int64{}
 	}
 	return ids
-}
-
-// subFormat maps an unset default format to "auto".
-func subFormat(f string) string {
-	if f == "" {
-		return model.SubFormatAuto
-	}
-	return f
 }

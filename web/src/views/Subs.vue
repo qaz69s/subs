@@ -13,7 +13,6 @@ import PreviewDialog from '../components/PreviewDialog.vue'
 import { subLinks } from '../composables/subLinks'
 
 const subs = ref([])
-const templates = ref([])
 const nodes = ref([])
 const tags = ref({})
 const loading = ref(true)
@@ -25,9 +24,8 @@ const previewSub = ref(null)
 
 async function load() {
   try {
-    const [s, tp, n] = await Promise.all([api.get('/subs'), api.get('/templates'), api.get('/nodes')])
+    const [s, n] = await Promise.all([api.get('/subs'), api.get('/nodes')])
     subs.value = s.items
-    templates.value = tp.items
     nodes.value = n.items
     tags.value = n.tags
   } catch (e) {
@@ -52,7 +50,7 @@ function status(s) {
 }
 function scopeText(s) {
   if (s.node_scope === 'groups') return t('subs.scopeSummaryGroups', { v: s.scope_tags.join('、') })
-  if (s.node_scope === 'manual') return t('subs.scopeSummaryManual', { n: s.node_ids.length })
+  if (s.node_scope === 'manual') return t('subs.scopeManual')
   return t('subs.scopeAll')
 }
 const pct = (s) => (s.traffic_total > 0 ? Math.min(100, (s.traffic_used / s.traffic_total) * 100) : 0)
@@ -113,8 +111,8 @@ async function remove(s) {
   </div>
   <div v-else-if="!filtered.length" class="card"><EmptyState variant="search" :title="t('subs.noMatch')" /></div>
 
-  <ul v-else class="grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
-    <li v-for="s in filtered" :key="s.id" class="card flex min-w-0 flex-col gap-4 p-4">
+  <ul v-else class="stagger grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+    <li v-for="s in filtered" :key="s.id" class="card card-lift flex min-w-0 flex-col gap-4 p-4">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <h2 class="truncate text-[15px] font-semibold" :title="s.name">{{ s.name }}</h2>
@@ -124,7 +122,7 @@ async function remove(s) {
       </div>
 
       <dl class="-mt-1 space-y-1.5 text-[13px]">
-        <div class="flex items-center gap-2 text-muted"><Layers class="size-3.5 shrink-0" aria-hidden="true" /><dt class="sr-only">{{ t('subs.scope') }}</dt><dd class="truncate">{{ scopeText(s) }}</dd></div>
+        <div class="flex items-center gap-2" :class="s.node_count === 0 ? 'text-bad' : 'text-muted'"><TriangleAlert v-if="s.node_count === 0" class="size-3.5 shrink-0" aria-hidden="true" /><Layers v-else class="size-3.5 shrink-0" aria-hidden="true" /><dt class="sr-only">{{ t('subs.scope') }}</dt><dd class="truncate">{{ scopeText(s) }}<template v-if="s.node_count >= 0"> · {{ s.node_count === 0 ? t('subs.noNodes') : t('subs.nodeCount', { n: s.node_count }) }}</template></dd></div>
         <div class="flex items-center gap-2 text-muted"><CalendarClock class="size-3.5 shrink-0" aria-hidden="true" /><dt class="sr-only">{{ t('subs.expire') }}</dt><dd class="truncate tabular-nums">{{ s.expire_at ? fmtDate(s.expire_at) : t('subs.expireNever') }}</dd></div>
         <div class="flex items-center gap-2 text-muted"><Activity class="size-3.5 shrink-0" aria-hidden="true" /><dt class="sr-only">{{ t('subs.lastAccess') }}</dt><dd class="truncate">{{ t('subs.lastAccess') }}：{{ s.last_access ? fmtRelative(s.last_access) : t('subs.neverAccessed') }}</dd></div>
       </dl>
@@ -132,7 +130,7 @@ async function remove(s) {
       <div v-if="s.traffic_total > 0">
         <div class="mb-1 flex justify-between text-xs text-muted tabular-nums"><span>{{ t('subs.traffic') }}</span><span>{{ t('subs.trafficOf', { used: fmtBytes(s.traffic_used), total: fmtBytes(s.traffic_total) }) }}</span></div>
         <div class="h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" :aria-valuenow="Math.round(pct(s))" aria-valuemin="0" aria-valuemax="100" :aria-label="t('subs.traffic')">
-          <div class="h-full rounded-full" :class="pct(s) > 90 ? 'bg-bad' : pct(s) > 70 ? 'bg-warn' : 'bg-accent'" :style="{ width: pct(s) + '%' }" />
+          <div class="h-full rounded-full" :class="pct(s) > 90 ? 'bg-bad' : pct(s) > 70 ? 'bg-warn' : 'bg-accent'" :style="{ width: pct(s) + '%' }" style="transition: width .7s cubic-bezier(.2,.7,.2,1)" />
         </div>
       </div>
 
@@ -161,7 +159,7 @@ async function remove(s) {
     </li>
   </ul>
 
-  <SubEditDialog :open="editOpen" :sub="editing" :templates="templates" :nodes="nodes" :tags="tags" @close="editOpen = false" @saved="load" />
+  <SubEditDialog :open="editOpen" :sub="editing" :nodes="nodes" :tags="tags" @close="editOpen = false" @saved="load" />
   <SubShareDialog :sub="shareSub" @close="shareSub = null" />
   <PreviewDialog :sub="previewSub" @close="previewSub = null" />
 </template>

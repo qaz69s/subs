@@ -99,36 +99,22 @@ const (
 	ScopeManual = "manual"
 )
 
-// Default output formats of a subscription (subs.default_format). Auto
-// leaves the choice to ?flag= and the User-Agent.
-const (
-	SubFormatAuto   = "auto"
-	SubFormatClash  = "clash"
-	SubFormatBase64 = "base64"
-)
-
-// IsSubFormat reports whether f is a valid default_format value.
-func IsSubFormat(f string) bool {
-	return f == SubFormatAuto || f == SubFormatClash || f == SubFormatBase64
-}
-
 // Sub is a subscription handed to one person/device.
 type Sub struct {
-	ID            int64      `json:"id"`
-	Name          string     `json:"name"`
-	Note          string     `json:"note"`
-	Token         string     `json:"token"`
-	NodeScope     string     `json:"node_scope"`
-	NodeIDs       []int64    `json:"node_ids"`
-	ScopeTags     []string   `json:"scope_tags"`
-	TemplateID    int64      `json:"template_id"`
-	DefaultFormat string     `json:"default_format"`
-	ExpireAt      *time.Time `json:"expire_at"`
-	TrafficTotal  int64      `json:"traffic_total"`
-	TrafficUsed   int64      `json:"traffic_used"`
-	Enabled       bool       `json:"enabled"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
+	ID           int64      `json:"id"`
+	Name         string     `json:"name"`
+	Note         string     `json:"note"`
+	Token        string     `json:"token"`
+	NodeScope    string     `json:"node_scope"`
+	NodeIDs      []int64    `json:"node_ids"`
+	ScopeTags    []string   `json:"scope_tags"`
+	TemplateID   int64      `json:"template_id"`
+	ExpireAt     *time.Time `json:"expire_at"`
+	TrafficTotal int64      `json:"traffic_total"`
+	TrafficUsed  int64      `json:"traffic_used"`
+	Enabled      bool       `json:"enabled"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 }
 
 // Expired reports whether the subscription is past its expiry time.

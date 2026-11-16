@@ -425,38 +425,15 @@ func TestDetectFormat(t *testing.T) {
 	}
 }
 
-func TestSelectFormatPriority(t *testing.T) {
-	cases := []struct {
-		target, flag, def, ua string
-		want                  Format
-	}{
-		// default_format applies when neither target nor flag is given,
-		// and wins over the User-Agent.
-		{"", "", "base64", "clash-verge/v2", FormatBase64},
-		{"", "", "clash", "Shadowrocket/2070", FormatClash},
-		{"", "", "base64", "", FormatBase64},
-		{"", "", "clash", "SFA/1.9", FormatClash},
-		// auto / unset fall through to the User-Agent.
-		{"", "", "auto", "Shadowrocket/2070", FormatBase64},
-		{"", "", "auto", "clash-verge/v2", FormatClash},
-		{"", "", "", "v2rayN/6", FormatBase64},
-		{"", "", "auto", "curl/8", FormatClash},
-		// ?target= beats everything.
-		{"clash", "v2ray", "base64", "Shadowrocket", FormatClash},
-		{"base64", "clash", "clash", "clash-verge", FormatBase64},
-		{"CLASH", "", "base64", "", FormatClash},
-		// ?flag= beats the default.
-		{"", "clash", "base64", "Shadowrocket", FormatClash},
-		{"", "shadowrocket", "clash", "clash", FormatBase64},
+func TestDetectFormatPriority(t *testing.T) {
+	if _, ok := DetectFormat("evil", "", ""); ok {
+		t.Fatal("unknown target must be rejected")
 	}
-	for _, c := range cases {
-		got, ok := SelectFormat(c.target, c.flag, c.def, c.ua)
-		if !ok || got != c.want {
-			t.Errorf("%+v: got %s %v", c, got, ok)
-		}
+	if f, ok := DetectFormat("clash", "v2ray", "Shadowrocket"); !ok || f != FormatClash {
+		t.Fatal("target beats flag and UA")
 	}
-	if _, ok := SelectFormat("evil", "", "base64", ""); ok {
-		t.Fatal("unknown target must be rejected even with a default")
+	if f, ok := DetectFormat("", "shadowrocket", "clash"); !ok || f != FormatBase64 {
+		t.Fatal("flag beats UA")
 	}
 	if f, ok := ParseTarget(""); !ok || f != "" {
 		t.Fatal("empty target")

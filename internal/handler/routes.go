@@ -77,6 +77,7 @@ func (s *Server) sessionInfo(w http.ResponseWriter, r *http.Request) {
 		if user, err := s.app.Authenticate(r.Context(), c.Value); err == nil {
 			out["authenticated"] = true
 			out["username"] = user
+			out["version"] = s.cfg.Version
 		}
 	}
 	writeJSON(w, http.StatusOK, out)

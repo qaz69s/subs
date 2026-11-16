@@ -568,52 +568,30 @@ func TestSubDefaultFormat(t *testing.T) {
 		t.Fatalf("import: %d %s", r.code, r.body)
 	}
 	type subResp struct {
-		ID            int64
-		Token         string
-		URLClash      string `json:"url_clash"`
-		URLBase64     string `json:"url_base64"`
-		DefaultFormat string `json:"default_format"`
+		ID        int64
+		Token     string
+		URLClash  string `json:"url_clash"`
+		URLBase64 string `json:"url_base64"`
 	}
 
-	// Validation on create and update.
-	for _, bad := range []any{"singbox", "", "yaml", 1, true} {
-		if r := e.do("POST", "/api/subs", map[string]any{"name": "x", "default_format": bad}); r.code != 400 {
-			t.Fatalf("create default_format=%v: %d %s", bad, r.code, r.body)
-		}
-	}
-	// Omitted -> auto.
+	// default_format is gone (1.9.2): ignored on input, absent on output.
 	var s subResp
-	r := e.do("POST", "/api/subs", map[string]any{"name": "默认"})
+	r := e.do("POST", "/api/subs", map[string]any{"name": "b64", "default_format": "base64"})
 	r.json(t, &s)
-	if r.code != 201 || s.DefaultFormat != "auto" {
-		t.Fatalf("create default: %d %s", r.code, r.body)
+	if r.code != 201 || strings.Contains(string(r.body), "default_format") {
+		t.Fatalf("create: %d %s", r.code, r.body)
 	}
 	if s.URLClash != "https://sub.example.com/s/"+s.Token+"?target=clash" || s.URLBase64 != "https://sub.example.com/s/"+s.Token+"?target=base64" {
 		t.Fatalf("format urls: %+v", s)
 	}
-	// Explicit, case-insensitive.
-	r = e.do("POST", "/api/subs", map[string]any{"name": "b64", "default_format": "Base64"})
-	r.json(t, &s)
-	if r.code != 201 || s.DefaultFormat != "base64" {
-		t.Fatalf("create base64: %d %s", r.code, r.body)
-	}
-	// GET one.
 	var got subResp
 	r = e.do("GET", fmt.Sprintf("/api/subs/%d", s.ID), nil)
 	r.json(t, &got)
-	if r.code != 200 || got.DefaultFormat != "base64" || got.Token != s.Token {
+	if r.code != 200 || got.Token != s.Token {
 		t.Fatalf("get: %d %s", r.code, r.body)
 	}
 	if r := e.do("GET", "/api/subs/99999", nil); r.code != 404 {
 		t.Fatalf("get missing: %d", r.code)
-	}
-	// PATCH invalid keeps the stored value.
-	if r := e.do("PATCH", fmt.Sprintf("/api/subs/%d", s.ID), map[string]any{"default_format": "evil"}); r.code != 400 {
-		t.Fatalf("patch invalid: %d", r.code)
-	}
-	r = e.do("GET", "/api/subs", nil)
-	if !strings.Contains(string(r.body), `"default_format":"base64"`) {
-		t.Fatalf("list should include default_format: %s", r.body)
 	}
 
 	isB64 := func(r resp) bool {
@@ -670,44 +648,24 @@ func TestSubDefaultFormat(t *testing.T) {
 		t.Fatalf("disabled + target: %d", r.code)
 	}
 
-	// Backup round trip keeps default_format; pre-1.2.0 backups import as auto.
+	// Backups that still carry default_format (pre-1.9.2) import fine.
 	e.do("PATCH", fmt.Sprintf("/api/subs/%d", s.ID), map[string]any{"enabled": true})
 	backup := e.do("GET", "/api/export", nil).body
-	if r := e.do("POST", "/api/import", string(backup)); r.code != 200 {
-		t.Fatalf("import: %d %s", r.code, r.body)
-	}
-	r = e.do("GET", fmt.Sprintf("/api/subs/%d", s.ID), nil)
-	r.json(t, &got)
-	if got.DefaultFormat != "base64" {
-		t.Fatalf("after restore: %q", got.DefaultFormat)
-	}
 	var bm map[string]any
 	if err := json.Unmarshal(backup, &bm); err != nil {
 		t.Fatal(err)
 	}
 	for _, x := range bm["subs"].([]any) {
-		delete(x.(map[string]any), "default_format")
+		x.(map[string]any)["default_format"] = "base64"
 	}
 	oldB, _ := json.Marshal(bm)
-	old := string(oldB)
-	if strings.Contains(old, "default_format") {
-		t.Fatal("test setup: failed to strip default_format")
-	}
-	if r := e.do("POST", "/api/import", old); r.code != 200 {
+	if r := e.do("POST", "/api/import", string(oldB)); r.code != 200 {
 		t.Fatalf("import old backup: %d %s", r.code, r.body)
 	}
 	r = e.do("GET", fmt.Sprintf("/api/subs/%d", s.ID), nil)
 	r.json(t, &got)
-	if got.DefaultFormat != "auto" {
-		t.Fatalf("old backup -> %q", got.DefaultFormat)
-	}
-	for _, x := range bm["subs"].([]any) {
-		x.(map[string]any)["default_format"] = "evil"
-	}
-	badB, _ := json.Marshal(bm)
-	bad := string(badB)
-	if r := e.do("POST", "/api/import", bad); r.code != 400 {
-		t.Fatalf("import invalid default_format: %d", r.code)
+	if r.code != 200 || got.Token != s.Token {
+		t.Fatalf("after restore: %d %s", r.code, r.body)
 	}
 }
 

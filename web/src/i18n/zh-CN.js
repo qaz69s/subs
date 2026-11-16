@@ -66,7 +66,7 @@ export default {
     empty: '还没有订阅', emptyHint: '为每个人或设备创建一个订阅，分别控制可见节点与到期时间。',
     noMatch: '没有匹配的订阅',
     statusActive: '正常', statusDisabled: '已禁用', statusExpired: '已过期', statusExpiring: '即将过期',
-    scopeAll: '全部节点', scopeGroups: '按分组', scopeManual: '手动选择', scopeSummaryGroups: '分组：{v}', scopeSummaryManual: '已选 {n} 个节点',
+    scopeAll: '全部节点', scopeGroups: '按分组', scopeManual: '手动选择', scopeSummaryGroups: '分组：{v}', scopeSummaryManual: '已选 {n} 个节点', nodeCount: '{n} 个节点', noNodes: '没有可用节点，客户端会拿到空订阅',
     expire: '到期时间', traffic: '流量', trafficOf: '{used} / {total}', unlimited: '不限', lastAccess: '最近拉取', neverAccessed: '从未拉取',
     template: '配置', copyLink: '复制链接', share: '二维码 / 导入', preview: '预览配置', resetToken: '重置链接',
     resetTitle: '重置订阅链接', resetConfirm: '重置后旧链接会立即失效，使用“{name}”的设备需要重新导入。确定吗？', resetDone: '已生成新链接',

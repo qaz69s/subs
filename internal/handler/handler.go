@@ -193,8 +193,6 @@ func (s *Server) writeErr(w http.ResponseWriter, r *http.Request, err error) {
 		writeJSON(w, se.Status, apiError{Error: se.Message, Code: se.Code})
 	case errors.As(err, &mb):
 		writeJSON(w, http.StatusRequestEntityTooLarge, apiError{Error: "请求体过大", Code: "too_large"})
-	case service.IsNotImplemented(err):
-		writeJSON(w, http.StatusNotImplemented, apiError{Error: "该格式尚未实现", Code: "not_implemented"})
 	default:
 		s.log.Error("internal error", "path", maskPath(r.URL.Path), "err", err)
 		writeJSON(w, http.StatusInternalServerError, apiError{Error: "服务器内部错误", Code: "internal"})

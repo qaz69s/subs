@@ -8,11 +8,11 @@ import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { toLocalInput, fromLocalInput, typeLabels } from '../composables/format'
 
-const props = defineProps({ open: Boolean, sub: Object, templates: Array, nodes: Array, tags: Object })
+const props = defineProps({ open: Boolean, sub: Object, nodes: Array, tags: Object })
 const emit = defineEmits(['close', 'saved'])
 const GB = 1024 ** 3
 const isNew = computed(() => !props.sub)
-const f = reactive({ name: '', note: '', template_id: 0, default_format: 'auto', node_scope: 'all', scope_tags: [], node_ids: [], expire: '', total: 0, used: 0, enabled: true })
+const f = reactive({ name: '', note: '', template_id: 0, node_scope: 'all', scope_tags: [], node_ids: [], expire: '', total: 0, used: 0, enabled: true })
 const errors = reactive({})
 const busy = ref(false)
 const serverError = ref('')
@@ -26,8 +26,8 @@ watch(() => props.open, (v) => {
   nodeQ.value = ''
   const s = props.sub
   Object.assign(f, s
-    ? { name: s.name, note: s.note, template_id: s.template_id, default_format: s.default_format || 'auto', node_scope: s.node_scope, scope_tags: [...s.scope_tags], node_ids: [...s.node_ids], expire: toLocalInput(s.expire_at), total: +(s.traffic_total / GB).toFixed(2), used: +(s.traffic_used / GB).toFixed(2), enabled: s.enabled }
-    : { name: '', note: '', template_id: 0, default_format: 'auto', node_scope: 'all', scope_tags: [], node_ids: [], expire: '', total: 0, used: 0, enabled: true })
+    ? { name: s.name, note: s.note, template_id: s.template_id, node_scope: s.node_scope, scope_tags: [...s.scope_tags], node_ids: [...s.node_ids], expire: toLocalInput(s.expire_at), total: +(s.traffic_total / GB).toFixed(2), used: +(s.traffic_used / GB).toFixed(2), enabled: s.enabled }
+    : { name: '', note: '', template_id: 0, node_scope: 'all', scope_tags: [], node_ids: [], expire: '', total: 0, used: 0, enabled: true })
 })
 
 
@@ -74,7 +74,7 @@ async function save() {
   busy.value = true
   serverError.value = ''
   const body = {
-    name: f.name.trim(), note: f.note, template_id: 0, default_format: 'auto', node_scope: f.node_scope,
+    name: f.name.trim(), note: f.note, template_id: 0, node_scope: f.node_scope,
     scope_tags: f.scope_tags, node_ids: liveNodeIds.value, expire_at: fromLocalInput(f.expire),
     traffic_total: Math.round(Number(f.total) * GB), traffic_used: Math.round(Number(f.used) * GB), enabled: f.enabled,
   }

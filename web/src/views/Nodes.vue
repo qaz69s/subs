@@ -250,7 +250,7 @@ function clearFilters() { q.value = ''; group.value = ''; status.value = '' }
         <span class="hidden md:block">{{ t('nodes.colEnabled') }}</span>
         <span class="text-right">{{ t('common.actions') }}</span>
       </div>
-      <ul class="divide-y divide-line">
+      <ul class="stagger divide-y divide-line">
         <li v-for="n in visible" :key="n.id" class="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-hover/60 md:grid-cols-[1.25rem_minmax(0,1.6fr)_6.5rem_minmax(0,1.3fr)_4.5rem_3rem_7.5rem]" :class="{ 'bg-accent-soft/40': selected.has(n.id) }">
           <input type="checkbox" class="checkbox" :checked="selected.has(n.id)" :aria-label="n.name" @change="toggle(n.id)" />
           <div class="min-w-0">

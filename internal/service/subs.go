@@ -28,6 +28,9 @@ type SubView struct {
 	URLBase64  string     `json:"url_base64"` // URL + ?target=base64
 	LastAccess *time.Time `json:"last_access"`
 	Expired    bool       `json:"expired"`
+	// NodeCount is how many enabled nodes the subscription serves now
+	// (list endpoint only; -1 elsewhere).
+	NodeCount int `json:"node_count"`
 }
 
 // OptTime distinguishes "absent" from "null" in PATCH bodies.
@@ -53,21 +56,20 @@ func (o *OptTime) UnmarshalJSON(b []byte) error {
 
 // SubInput creates or patches a subscription.
 type SubInput struct {
-	Name          *string   `json:"name"`
-	Note          *string   `json:"note"`
-	NodeScope     *string   `json:"node_scope"`
-	NodeIDs       *[]int64  `json:"node_ids"`
-	ScopeTags     *[]string `json:"scope_tags"`
-	TemplateID    *int64    `json:"template_id"`
-	DefaultFormat *string   `json:"default_format"`
-	ExpireAt      OptTime   `json:"expire_at"`
-	TrafficTotal  *int64    `json:"traffic_total"`
-	TrafficUsed   *int64    `json:"traffic_used"`
-	Enabled       *bool     `json:"enabled"`
+	Name         *string   `json:"name"`
+	Note         *string   `json:"note"`
+	NodeScope    *string   `json:"node_scope"`
+	NodeIDs      *[]int64  `json:"node_ids"`
+	ScopeTags    *[]string `json:"scope_tags"`
+	TemplateID   *int64    `json:"template_id"`
+	ExpireAt     OptTime   `json:"expire_at"`
+	TrafficTotal *int64    `json:"traffic_total"`
+	TrafficUsed  *int64    `json:"traffic_used"`
+	Enabled      *bool     `json:"enabled"`
 }
 
 func (a *App) view(s *model.Sub, last map[int64]time.Time) SubView {
-	v := SubView{Sub: s, URL: a.SubURL(s.Token), Expired: s.Expired(time.Now())}
+	v := SubView{Sub: s, URL: a.SubURL(s.Token), Expired: s.Expired(time.Now()), NodeCount: -1}
 	if v.URL != "" {
 		v.URLClash, v.URLBase64 = v.URL+"?target=clash", v.URL+"?target=base64"
 	}
@@ -87,9 +89,16 @@ func (a *App) ListSubs(ctx context.Context) ([]SubView, error) {
 	if err != nil {
 		return nil, err
 	}
+	en := true
+	all, err := a.st.ListNodes(ctx, nil, store.NodeFilter{Enabled: &en})
+	if err != nil {
+		return nil, err
+	}
 	out := make([]SubView, 0, len(subs))
 	for _, s := range subs {
-		out = append(out, a.view(s, last))
+		v := a.view(s, last)
+		v.NodeCount = len(filterNodes(append([]*model.Node(nil), all...), s))
+		out = append(out, v)
 	}
 	return out, nil
 }
@@ -147,13 +156,6 @@ func (a *App) applySubInput(ctx context.Context, s *model.Sub, in SubInput) erro
 	}
 	// Configs are independent of subscriptions since 1.8.0.
 	s.TemplateID = 0
-	if in.DefaultFormat != nil {
-		v := strings.ToLower(strings.TrimSpace(*in.DefaultFormat))
-		if !model.IsSubFormat(v) {
-			return badRequest("invalid_default_format", "默认格式只能是 auto、clash 或 base64")
-		}
-		s.DefaultFormat = v
-	}
 	if in.ExpireAt.Set {
 		s.ExpireAt = in.ExpireAt.Val
 		if s.ExpireAt != nil {
@@ -181,7 +183,7 @@ func (a *App) applySubInput(ctx context.Context, s *model.Sub, in SubInput) erro
 
 // CreateSub creates a subscription with a fresh random token.
 func (a *App) CreateSub(ctx context.Context, in SubInput) (SubView, error) {
-	s := &model.Sub{NodeScope: model.ScopeAll, DefaultFormat: model.SubFormatAuto, Enabled: true, NodeIDs: []int64{}, ScopeTags: []string{}}
+	s := &model.Sub{NodeScope: model.ScopeAll, Enabled: true, NodeIDs: []int64{}, ScopeTags: []string{}}
 	if in.Name == nil {
 		return SubView{}, badRequest("invalid_name", "请填写订阅名称")
 	}
@@ -255,6 +257,11 @@ func (a *App) visibleNodes(ctx context.Context, s *model.Sub) ([]*model.Node, er
 	if err != nil {
 		return nil, err
 	}
+	return filterNodes(all, s), nil
+}
+
+// filterNodes keeps the nodes in the subscription's scope (reuses all's backing array).
+func filterNodes(all []*model.Node, s *model.Sub) []*model.Node {
 	switch s.NodeScope {
 	case model.ScopeGroups:
 		want := map[string]bool{}
@@ -270,7 +277,7 @@ func (a *App) visibleNodes(ctx context.Context, s *model.Sub) ([]*model.Node, er
 				}
 			}
 		}
-		return out, nil
+		return out
 	case model.ScopeManual:
 		want := map[int64]bool{}
 		for _, id := range s.NodeIDs {
@@ -282,9 +289,9 @@ func (a *App) visibleNodes(ctx context.Context, s *model.Sub) ([]*model.Node, er
 				out = append(out, n)
 			}
 		}
-		return out, nil
+		return out
 	}
-	return all, nil
+	return all
 }
 
 // render produces output for a subscription (no caching). Subscriptions
@@ -309,9 +316,6 @@ func (a *App) Preview(ctx context.Context, id int64, format generator.Format) ([
 	}
 	out, err := a.render(ctx, s, format)
 	if err != nil {
-		if errors.Is(err, generator.ErrNotImplemented) {
-			return nil, err
-		}
 		return nil, badRequest("render_error", "%v", err)
 	}
 	return out, nil
@@ -371,8 +375,7 @@ type FormatRequest struct {
 
 // Serve renders /s/<token>. It returns ErrNotFound for unknown or disabled
 // subscriptions so that their existence is not revealed. The format is
-// chosen by generator.SelectFormat (?target= > ?flag= > the subscription's
-// default_format > User-Agent); an unknown target must be rejected by the
+// chosen by generator.DetectFormat (?target= > ?flag= > User-Agent); an unknown target must be rejected by the
 // caller beforehand.
 func (a *App) Serve(ctx context.Context, token string, req FormatRequest) (*Output, error) {
 	if len(token) < 16 || len(token) > 128 {
@@ -386,9 +389,9 @@ func (a *App) Serve(ctx context.Context, token string, req FormatRequest) (*Outp
 		return nil, ErrNotFound
 	}
 	// One link for every client: the format follows ?target=/?flag= when
-	// given, otherwise the User-Agent. The stored default_format is ignored.
+	// given, otherwise the User-Agent.
 	set := a.GetSettings()
-	f, ok := generator.SelectFormat(req.Target, req.Flag, "", req.UA)
+	f, ok := generator.DetectFormat(req.Target, req.Flag, req.UA)
 	if !ok {
 		return nil, badRequest("invalid_target", "target 只能是 clash、nodes 或 base64")
 	}

@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
+    <Transition name="modal">
       <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4 backdrop-blur-[2px]" @mousedown.self="dismissible && emit('close')">
         <div
           ref="panel"
@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
           aria-modal="true"
           :aria-labelledby="title ? titleId : undefined"
           tabindex="-1"
-          class="flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-line bg-surface sm:rounded-xl outline-none"
+          class="modal-panel flex max-h-[92dvh] w-full flex-col rounded-t-2xl border border-line bg-surface sm:rounded-xl outline-none"
           :class="widths[size]"
           style="box-shadow: var(--shadow-lg)"
         >

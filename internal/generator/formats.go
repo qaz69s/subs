@@ -2,7 +2,6 @@ package generator
 
 import (
 	"encoding/base64"
-	"errors"
 	"strings"
 
 	"github.com/clash-sub/clash-sub/internal/model"
@@ -18,9 +17,6 @@ const (
 	FormatBase64 Format = "base64"
 	FormatNodes  Format = "nodes" // Mihomo YAML with only proxies (for proxy-providers)
 )
-
-// ErrNotImplemented is returned by formats reserved for future work.
-var ErrNotImplemented = errors.New("format not implemented")
 
 // Generator renders one output format.
 type Generator interface {
@@ -99,18 +95,10 @@ func ParseTarget(target string) (Format, bool) {
 	return "", false
 }
 
-// DetectFormat chooses the output format without a subscription default.
-// Priority: ?target=, then ?flag=, then User-Agent. Unknown clients get
-// Mihomo YAML.
-func DetectFormat(target, flag, ua string) (Format, bool) {
-	return SelectFormat(target, flag, "", ua)
-}
-
-// SelectFormat chooses the output format. Priority: ?target=, then ?flag=,
-// then the subscription's default format (def; "" or "auto" = none), then
-// User-Agent. Unknown clients get Mihomo YAML. ok is false only for an
+// DetectFormat chooses the output format. Priority: ?target=, then ?flag=,
+// then User-Agent. Unknown clients get Mihomo YAML. ok is false only for an
 // unknown ?target=.
-func SelectFormat(target, flag, def, ua string) (Format, bool) {
+func DetectFormat(target, flag, ua string) (Format, bool) {
 	f, ok := ParseTarget(target)
 	if !ok {
 		return "", false
@@ -120,12 +108,6 @@ func SelectFormat(target, flag, def, ua string) (Format, bool) {
 	}
 	if fl := strings.TrimSpace(flag); fl != "" {
 		return fromClient(strings.ToLower(fl)), true
-	}
-	switch def {
-	case model.SubFormatClash:
-		return FormatClash, true
-	case model.SubFormatBase64:
-		return FormatBase64, true
 	}
 	return fromClient(strings.ToLower(ua)), true
 }

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNewer(t *testing.T) {
@@ -69,5 +70,25 @@ func TestStage(t *testing.T) {
 	}
 	if Pending(dir) != nil {
 		t.Fatal("ready.json must be gone after a failed stage")
+	}
+}
+
+func TestPruneBackups(t *testing.T) {
+	dir := t.TempDir()
+	for i := 0; i < 5; i++ {
+		p := filepath.Join(dir, fmt.Sprintf("backup-before-1.%d.0.db", i))
+		os.WriteFile(p, nil, 0o600)
+		ts := time.Unix(int64(1000+i), 0)
+		os.Chtimes(p, ts, ts)
+	}
+	os.WriteFile(filepath.Join(dir, "backup-mine.db"), nil, 0o600)
+	rm := PruneBackups(DBBackupGlob(dir), 3)
+	if len(rm) != 2 {
+		t.Fatalf("removed %v", rm)
+	}
+	for _, keep := range []string{"backup-before-1.4.0.db", "backup-before-1.2.0.db", "backup-mine.db"} {
+		if _, err := os.Stat(filepath.Join(dir, keep)); err != nil {
+			t.Fatalf("%s should stay", keep)
+		}
 	}
 }

@@ -35,10 +35,9 @@ func TestMigrationsIdempotentAndWAL(t *testing.T) {
 	}
 }
 
-// TestMigration2DefaultFormat upgrades a database created at schema version 1
-// (with an existing subscription) and checks the new column defaults to auto
-// and is constrained.
-func TestMigration2DefaultFormat(t *testing.T) {
+// TestUpgradeFromV1 upgrades a schema-1 database with a subscription through
+// every migration; migration 7 drops subs.default_format.
+func TestUpgradeFromV1(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	saved := migrations
@@ -47,9 +46,6 @@ func TestMigration2DefaultFormat(t *testing.T) {
 	migrations = saved
 	if err != nil {
 		t.Fatal(err)
-	}
-	if v, _ := s.SchemaVersion(ctx); v != 1 {
-		t.Fatalf("v1 setup: version %d", v)
 	}
 	if _, err := s.DB.Exec(`INSERT INTO templates(id, name, content, created_at, updated_at) VALUES(1,'t','mode: rule',0,0)`); err != nil {
 		t.Fatal(err)
@@ -64,32 +60,20 @@ func TestMigration2DefaultFormat(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = s.Close() }()
-	if v, _ := s.SchemaVersion(ctx); v != len(migrations) || v < 2 {
+	if v, _ := s.SchemaVersion(ctx); v != len(migrations) {
 		t.Fatalf("after upgrade: version %d", v)
 	}
 	sub, err := s.GetSub(ctx, nil, 7)
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || sub.Name != "old" {
+		t.Fatalf("existing row: %+v %v", sub, err)
 	}
-	if sub.DefaultFormat != "auto" || sub.Name != "old" {
-		t.Fatalf("existing row: %+v", sub)
-	}
-	sub.DefaultFormat = "base64"
 	if err := s.UpdateSub(ctx, nil, sub); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := s.GetSub(ctx, nil, 7); got.DefaultFormat != "base64" {
-		t.Fatalf("update: %q", got.DefaultFormat)
-	}
-	if _, err := s.DB.Exec(`UPDATE subs SET default_format='singbox' WHERE id=7`); err == nil {
-		t.Fatal("CHECK constraint should reject unknown formats")
-	}
-	sub.DefaultFormat = "" // unset maps to auto
-	if err := s.UpdateSub(ctx, nil, sub); err != nil {
-		t.Fatal(err)
-	}
-	if got, _ := s.GetSub(ctx, nil, 7); got.DefaultFormat != "auto" {
-		t.Fatalf("empty -> %q", got.DefaultFormat)
+	var n int
+	_ = s.DB.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('subs') WHERE name='default_format'`).Scan(&n)
+	if n != 0 {
+		t.Fatal("default_format column should be gone")
 	}
 }
 

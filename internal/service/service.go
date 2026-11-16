@@ -21,6 +21,7 @@ import (
 	"github.com/clash-sub/clash-sub/internal/model"
 	"github.com/clash-sub/clash-sub/internal/security"
 	"github.com/clash-sub/clash-sub/internal/store"
+	"github.com/clash-sub/clash-sub/internal/updater"
 )
 
 // Error is a client-facing error with an HTTP status and stable code.
@@ -89,6 +90,9 @@ func New(ctx context.Context, st *store.Store, cfg *config.Config, log *slog.Log
 	}
 	if err := a.init(ctx); err != nil {
 		return nil, err
+	}
+	if rm := updater.PruneBackups(updater.DBBackupGlob(cfg.DataDir), updater.KeepBackups); len(rm) > 0 {
+		log.Info("removed old update backups", "count", len(rm))
 	}
 	// Older versions left deleted nodes' ids in manual selections.
 	if n, err := st.PruneSubNodeIDs(ctx, st.DB); err != nil {

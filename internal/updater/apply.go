@@ -81,6 +81,9 @@ func Apply(ctx context.Context, c *Client, dataDir, target string, logf func(str
 	}
 	logf("installed %s -> %s, restarting", rd.From, rd.To)
 	if healthy(ctx) {
+		for _, p := range PruneBackups(target+".*.bak", KeepBackups) {
+			logf("removed old binary backup %s", p)
+		}
 		return finish(true, fmt.Sprintf("已从 %s 更新到 %s", rd.From, rd.To))
 	}
 

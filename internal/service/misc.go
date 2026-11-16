@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"time"
 	"unicode/utf8"
@@ -401,12 +400,7 @@ func (a *App) Import(ctx context.Context, raw []byte) (*ImportSummary, error) {
 		default:
 			return nil, badRequest("invalid_backup", "订阅“%s”的节点范围无效", s.Name)
 		}
-		if s.DefaultFormat == "" { // backups made before 1.2.0
-			s.DefaultFormat = model.SubFormatAuto
-		}
-		if !model.IsSubFormat(s.DefaultFormat) {
-			return nil, badRequest("invalid_backup", "订阅“%s”的默认格式无效", s.Name)
-		}
+
 	}
 	tx, err := a.st.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -485,8 +479,8 @@ func replaceAll(ctx context.Context, tx *sql.Tx, b *Backup) error {
 		if s.ExpireAt != nil {
 			exp = s.ExpireAt.Unix()
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO subs(id, name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, default_format, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-			s.ID, s.Name, s.Note, s.Token, s.NodeScope, string(ids), string(tags), s.TemplateID, s.DefaultFormat, exp, s.TrafficTotal, s.TrafficUsed, boolToInt(s.Enabled), ts(s.CreatedAt), ts(s.UpdatedAt)); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO subs(id, name, note, token, node_scope, node_ids_json, scope_tags_json, template_id, expire_at, traffic_total, traffic_used, enabled, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+			s.ID, s.Name, s.Note, s.Token, s.NodeScope, string(ids), string(tags), s.TemplateID, exp, s.TrafficTotal, s.TrafficUsed, boolToInt(s.Enabled), ts(s.CreatedAt), ts(s.UpdatedAt)); err != nil {
 			return fmt.Errorf("sub %d: %w", s.ID, err)
 		}
 	}
@@ -513,6 +507,3 @@ func nonNilIDs(s []int64) []int64 {
 	}
 	return s
 }
-
-// IsNotImplemented reports whether err is the sing-box stub error.
-func IsNotImplemented(err error) bool { return errors.Is(err, generator.ErrNotImplemented) }

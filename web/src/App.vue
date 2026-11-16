@@ -12,7 +12,11 @@ const bare = computed(() => route.meta.public)
 <template>
   <RouterView v-if="bare" />
   <AppLayout v-else>
-    <RouterView />
+    <RouterView v-slot="{ Component, route: r }">
+      <Transition name="page" mode="out-in">
+        <div :key="r.path"><component :is="Component" /></div>
+      </Transition>
+    </RouterView>
   </AppLayout>
   <ToastHost />
   <ConfirmHost />
