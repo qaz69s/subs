@@ -19,12 +19,30 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
+// Fetch the session and the page's code at the same time instead of one after the other.
+function preload(to) {
+  return Promise.all(to.matched.map((r) => r.components?.default).filter((c) => typeof c === 'function').map((f) => f().catch(() => {})))
+}
+
+let sessionPromise = null
+export function startSession() { if (!sessionPromise) sessionPromise = loadSession(); return sessionPromise }
+
 router.beforeEach(async (to) => {
-  if (!session.checked) await loadSession()
+  if (!session.checked) await Promise.all([startSession(), preload(to)])
   if (!to.meta.public && !session.loggedIn) return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
   if (to.name === 'login' && session.loggedIn) return { path: '/' }
 })
 
+// After the first page is up, fetch the other pages' code quietly so later clicks are instant.
+let warmed = false
+function warm() {
+  if (warmed) return
+  warmed = true
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1200))
+  idle(() => routes.forEach((r) => { if (r.name !== 'template-edit' && typeof r.component === 'function') r.component().catch(() => {}) }))
+}
+
 router.afterEach((to) => {
+  if (session.loggedIn) warm()
   document.title = `${t(to.meta.title || 'app.name')} · ${session.siteName}`
 })
