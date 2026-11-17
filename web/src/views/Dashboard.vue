@@ -4,7 +4,7 @@ import { Server, Link2, Download, CalendarClock, TriangleAlert, ArrowRight } fro
 import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
-import { fmtDate, fmtRelative } from '../composables/format'
+import { fmtDate, fmtRelative, maskServer } from '../composables/format'
 import Modal from '../components/Modal.vue'
 import EmptyState from '../components/EmptyState.vue'
 import CountUp from '../components/CountUp.vue'
@@ -152,7 +152,7 @@ async function openLogs() {
     <ul v-else class="mt-2 divide-y divide-line">
       <li v-for="l in stats.recent" :key="l.id" class="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 px-4 py-2.5 text-sm sm:grid-cols-[minmax(0,10rem)_minmax(0,8rem)_minmax(0,1fr)_auto]">
         <span class="truncate font-medium">{{ l.sub_name || '#' + l.sub_id }}</span>
-        <span class="mono truncate text-xs text-muted sm:text-[13px] max-sm:order-3">{{ l.ip }}</span>
+        <span class="mono truncate text-xs text-muted sm:text-[13px] max-sm:order-3">{{ maskServer(l.ip) }}</span>
         <span class="truncate text-xs text-muted sm:text-[13px] max-sm:order-4" :title="l.ua">{{ l.ua || '—' }}</span>
         <span class="text-right text-xs text-muted tabular-nums sm:text-[13px] max-sm:order-2" :title="fmtDate(l.created_at)">{{ fmtRelative(l.created_at) }}</span>
       </li>
