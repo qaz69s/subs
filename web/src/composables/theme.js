@@ -43,14 +43,20 @@ function switchWith(change, e) {
     const y = e && e.clientY ? e.clientY : 0
     const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
     let changed = false
+    // No per-element colour transitions while the snapshots are taken, so the
+    // page underneath is already settled and nothing repaints at the end.
+    root.classList.add('theme-switching')
     const vt = document.startViewTransition(() => { change(); apply(); changed = snapshot() !== before })
     vt.ready.then(() => {
       if (!changed) return
+      // Even speed to the corners: a strong ease-out crawls over the last
+      // stretch and reads as a hitch just before the screen fills.
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+        { duration: 500, easing: 'cubic-bezier(0.4, 0, 0.55, 1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' },
       )
     }).catch(() => {})
+    vt.finished.finally(() => root.classList.remove('theme-switching'))
     return
   }
   root.classList.add('theme-anim')
