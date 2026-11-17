@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { session, loadSession } from './session'
 import { t } from './i18n'
+import { api, peek } from './api'
 
 const routes = [
   { path: '/login', name: 'login', component: () => import('./views/Login.vue'), meta: { public: true, title: 'login.title' } },
@@ -39,7 +40,11 @@ function warm() {
   if (warmed) return
   warmed = true
   const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1200))
-  idle(() => routes.forEach((r) => { if (typeof r.component === 'function') r.component().catch(() => {}) }))
+  idle(() => {
+    routes.forEach((r) => { if (typeof r.component === 'function') r.component().catch(() => {}) })
+    // Small lists that dialogs open with; cached so they appear fully formed.
+    for (const p of ['/sources', '/settings']) if (!peek(p)) api.get(p).catch(() => {})
+  })
 }
 
 router.afterEach((to) => {

@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { loadEditor } from './cmLoader'
+import { computed } from 'vue'
+import { loadEditor, loadedEditor } from './cmLoader'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -18,15 +19,8 @@ let dead = false
 let pending = [] // calls made before the editor exists
 
 
-// Wait until the opening page/dialog animation is over (and the browser has
-// painted it) before building the editor, so the slide-in stays smooth.
-const afterPaint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-onMounted(async () => {
-  const [m] = await Promise.all([loadEditor(), sleep(230)])
-  await afterPaint()
-  if (dead || !host.value) return
+function build(m) {
+  if (dead || !host.value || ed) return
   ed = m.createEditor(host.value, {
     doc: props.modelValue, language: props.language, readOnly: props.readOnly,
     placeholder: props.placeholder, label: props.label, diagnostics: props.diagnostics,
@@ -35,7 +29,17 @@ onMounted(async () => {
   ready.value = true
   pending.forEach((f) => f())
   pending = []
+}
+
+// Usually the editor code is already warm (prefetched on idle): build it in the
+// same frame so the page appears once, fully formed. Otherwise show a stand-in
+// with the same gutter and swap after the code arrives.
+onMounted(async () => {
+  if (loadedEditor) return build(loadedEditor)
+  build(await loadEditor())
 })
+
+const standinLines = computed(() => (props.modelValue || '').split('\n').length)
 
 watch(() => props.modelValue, (v) => { if (ed && v !== ed.getDoc()) ed.setDoc(v) })
 watch(() => props.readOnly, (v) => { if (ed) ed.setReadOnly(v) })
@@ -53,6 +57,11 @@ onBeforeUnmount(() => { dead = true; if (ed) ed.destroy() })
   <div class="relative h-full min-h-0 overflow-hidden">
     <div ref="host" class="h-full min-h-0" />
     <!-- Lightweight stand-in until the editor is built: same font and gutter, so nothing jumps. -->
-    <pre v-if="!ready" class="cm-standin mono absolute inset-0 m-0 overflow-hidden whitespace-pre-wrap break-all" aria-hidden="true">{{ modelValue || placeholder }}</pre>
+    <div v-if="!ready" class="cm-standin absolute inset-0 flex overflow-hidden" aria-hidden="true">
+      <div class="cm-standin-gutter">
+        <div v-for="i in Math.min(standinLines, 80)" :key="i">{{ i }}</div>
+      </div>
+      <pre class="m-0 min-w-0 flex-1 whitespace-pre-wrap break-all">{{ modelValue || placeholder }}</pre>
+    </div>
   </div>
 </template>

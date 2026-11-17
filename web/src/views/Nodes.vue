@@ -11,6 +11,7 @@ import EmptyState from '../components/EmptyState.vue'
 import NodeImportDialog from '../components/NodeImportDialog.vue'
 import NodeEditDialog from '../components/NodeEditDialog.vue'
 import SourcesDialog from '../components/SourcesDialog.vue'
+import { warmEditor } from '../components/cmLoader'
 
 const nodes = ref([])
 const tags = ref({})
@@ -53,6 +54,7 @@ onMounted(() => {
   // Warm the remote-subscription list so that dialog opens with data already there.
   const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 600))
   idle(() => { api.get('/sources').catch(() => {}) }, { timeout: 2500 })
+  warmEditor() // for the node edit dialog's YAML editor
 })
 
 // Paint the first screenful straight away and the rest one frame later, so

@@ -280,5 +280,7 @@ html { scrollbar-gutter: stable; }
 .log-row { content-visibility: auto; contain-intrinsic-size: auto 52px; }
 .node-row { content-visibility: auto; contain-intrinsic-size: auto 58px; }
 
-/* Plain-text stand-in shown while CodeMirror loads (CodeEditor.vue) */
-.cm-standin { font-size: 13px; line-height: 1.6; padding: 4px 6px 4px 3.6rem; color: var(--muted); background: linear-gradient(to right, var(--surface-2) 3.1rem, var(--line) 3.1rem, var(--line) calc(3.1rem + 1px), var(--surface) calc(3.1rem + 1px)); }
+/* Stand-in shown only if CodeMirror is not loaded yet (CodeEditor.vue); mirrors its gutter */
+.cm-standin { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; background: var(--surface); color: var(--fg); }
+.cm-standin-gutter { flex: none; min-width: 3.4rem; padding: 4px 0; text-align: right; padding-right: 1.6rem; background: var(--surface-2); color: var(--muted); border-right: 1px solid var(--line); }
+.cm-standin pre { font: inherit; padding: 4px 2px 4px 6px; }

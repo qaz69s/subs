@@ -18,7 +18,7 @@ const syncing = ref({})
 const adding = ref(false)
 const form = reactive({ name: '', url: '', tags: [] })
 const errors = reactive({})
-const interval = ref(0)
+const interval = ref(null) // null = not known yet
 
 async function load() {
   loading.value = true
@@ -42,7 +42,8 @@ watch(() => props.open, (v) => {
   const st = peek('/settings')
   if (c) items.value = c.items
   if (st) interval.value = st.sync_interval_minutes
-  openTimer = setTimeout(load, c ? 300 : 0)
+  // Always refresh after the sheet has finished sliding in, so nothing resizes mid-animation.
+  openTimer = setTimeout(load, 300)
 })
 
 async function add() {
@@ -106,10 +107,10 @@ function shortUrl(u) {
 <template>
   <Modal :open="open" :title="t('sources.title')" size="lg" @close="emit('close')">
     <p class="text-sm text-muted">{{ t('sources.hint') }}</p>
-    <p class="mt-1 text-xs text-muted">{{ t('sources.intervalHint', { n: interval ? interval + ' min' : t('sources.intervalOff') }) }}</p>
+    <!-- Kept in place (invisible) until known, so the sheet's height never changes while it opens. -->
+    <p class="mt-1 text-xs text-muted" :class="interval === null ? 'invisible' : ''">{{ t('sources.intervalHint', { n: interval ? interval + ' min' : t('sources.intervalOff') }) }}</p>
 
-    <div v-if="loading && !items.length" class="mt-4 space-y-2"><div v-for="i in 2" :key="i" class="skeleton h-14" /></div>
-    <p v-else-if="!items.length && !adding" class="mt-6 text-center text-sm text-muted">{{ t('sources.empty') }}</p>
+    <p v-if="!items.length && !adding" class="mt-6 text-center text-sm text-muted">{{ t('sources.empty') }}</p>
     <ul v-else class="mt-4 divide-y divide-line rounded-lg border border-line">
       <li v-for="s in items" :key="s.id" class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
         <div class="min-w-0 flex-1">
