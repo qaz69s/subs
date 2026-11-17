@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4 backdrop-blur-[2px]" @mousedown.self="dismissible && emit('close')">
+      <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4 sm:backdrop-blur-[2px]" @mousedown.self="dismissible && emit('close')">
         <div
           ref="panel"
           role="dialog"

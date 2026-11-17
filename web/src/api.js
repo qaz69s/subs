@@ -13,7 +13,7 @@ export class ApiError extends Error {
 // Last good copy of list pages, kept for this browser tab, so a refresh can
 // paint straight away and update quietly when the network answers.
 const CACHE_PREFIX = 'clash-sub.cache:'
-const CACHED = new Set(['/stats', '/nodes', '/subs', '/templates', '/settings', '/update'])
+const CACHED = new Set(['/stats', '/nodes', '/subs', '/templates', '/settings', '/update', '/logs?limit=200'])
 export function peek(path) {
   try { const v = sessionStorage.getItem(CACHE_PREFIX + path); return v ? JSON.parse(v) : null } catch { return null }
 }

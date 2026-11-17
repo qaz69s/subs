@@ -273,3 +273,6 @@ html { scrollbar-gutter: stable; }
 .cm-searchMatch { background: color-mix(in oklab, var(--warn) 30%, transparent) !important; }
 .cm-line { padding-left: 6px !important; }
 
+
+/* Long lists in dialogs: skip layout/paint of rows outside the viewport. */
+.log-row { content-visibility: auto; contain-intrinsic-size: auto 52px; }

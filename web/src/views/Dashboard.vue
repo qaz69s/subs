@@ -14,6 +14,11 @@ const loading = ref(true)
 const logsOpen = ref(false)
 const logs = ref([])
 const logsLoading = ref(false)
+// Rows rendered in the dialog: a first screenful while the sheet slides in,
+// the rest once the animation is over, so opening never stutters.
+const logsShown = ref(30)
+const logsVisible = computed(() => logs.value.slice(0, logsShown.value))
+const LOGS = '/logs?limit=200'
 
 async function load() {
   try {
@@ -25,7 +30,12 @@ async function load() {
   }
 }
 { const c = peek('/stats'); if (c) { stats.value = c; loading.value = false } }
-onMounted(load)
+onMounted(() => {
+  load()
+  // Warm the full log list in the background so 查看全部 opens instantly.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200))
+  idle(() => api.get(LOGS).catch(() => {}))
+})
 
 const maxHour = computed(() => Math.max(1, ...(stats.value?.hourly || []).map((h) => h.count)))
 const cards = computed(() => {
@@ -42,15 +52,26 @@ const expired = (s) => new Date(s.expire_at) <= new Date()
 const hourLabel = (h) => new Date(h).getHours().toString().padStart(2, '0') + ':00'
 
 async function openLogs() {
+  // Paint at once from what we already have (cached list, else the recent
+  // rows on the dashboard), refresh in the background, and only grow the
+  // list after the sheet animation has finished.
+  const cached = peek(LOGS)
+  logs.value = cached?.items || stats.value?.recent || []
+  logsLoading.value = !logs.value.length
+  logsShown.value = 30
   logsOpen.value = true
-  logsLoading.value = true
+  const settled = new Promise((r) => setTimeout(r, 320))
   try {
-    logs.value = (await api.get('/logs?limit=200')).items
+    const fresh = (await api.get(LOGS)).items
+    await settled
+    logs.value = fresh
   } catch (e) {
-    toast.error(e.message)
+    if (!logs.value.length) toast.error(e.message)
   } finally {
     logsLoading.value = false
   }
+  await settled
+  logsShown.value = Infinity
 }
 </script>
 
@@ -141,11 +162,11 @@ async function openLogs() {
   <Modal :open="logsOpen" :title="t('dashboard.logsTitle')" size="xl" @close="logsOpen = false">
     <div v-if="logsLoading" class="space-y-2"><div v-for="i in 8" :key="i" class="skeleton h-8" /></div>
     <ul v-else class="-mx-5 divide-y divide-line">
-      <li v-for="l in logs" :key="l.id" class="grid grid-cols-[1fr_auto] gap-x-3 px-5 py-2 text-sm sm:grid-cols-[9rem_minmax(0,9rem)_minmax(0,8rem)_minmax(0,1fr)]">
+      <li v-for="l in logsVisible" :key="l.id" class="log-row grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5 px-5 py-2 text-sm sm:grid-cols-[9rem_minmax(0,9rem)_minmax(0,8rem)_minmax(0,1fr)]">
         <span class="text-xs text-muted tabular-nums sm:text-[13px]">{{ fmtDate(l.created_at) }}</span>
-        <span class="truncate font-medium">{{ l.sub_name || '#' + l.sub_id }}</span>
+        <span class="truncate text-right font-medium sm:text-left">{{ l.sub_name || '#' + l.sub_id }}</span>
         <span class="mono truncate text-xs text-muted">{{ l.ip }}</span>
-        <span class="truncate text-xs text-muted" :title="l.ua">{{ l.ua || '—' }}</span>
+        <span class="truncate text-right text-xs text-muted sm:text-left" :title="l.ua">{{ l.ua || '—' }}</span>
       </li>
     </ul>
   </Modal>
