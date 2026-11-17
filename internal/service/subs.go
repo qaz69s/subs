@@ -294,6 +294,17 @@ func filterNodes(all []*model.Node, s *model.Sub) []*model.Node {
 	return all
 }
 
+// mihomoOnly drops nodes Mihomo cannot load (juicity).
+func mihomoOnly(nodes []*model.Node) []*model.Node {
+	out := nodes[:0:0]
+	for _, n := range nodes {
+		if !model.MihomoUnsupported(n.Type) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
 // render produces output for a subscription (no caching). Subscriptions
 // serve nodes only: Clash clients get a YAML proxies list.
 func (a *App) render(ctx context.Context, s *model.Sub, f generator.Format) ([]byte, error) {
@@ -303,6 +314,9 @@ func (a *App) render(ctx context.Context, s *model.Sub, f generator.Format) ([]b
 	}
 	if f == generator.FormatClash {
 		f = generator.FormatNodes
+	}
+	if f == generator.FormatNodes {
+		nodes = mihomoOnly(nodes)
 	}
 	return generator.For(f).Generate("", nodes)
 }
@@ -393,7 +407,7 @@ func (a *App) Serve(ctx context.Context, token string, req FormatRequest) (*Outp
 	set := a.GetSettings()
 	f, ok := generator.DetectFormat(req.Target, req.Flag, req.UA)
 	if !ok {
-		return nil, badRequest("invalid_target", "target 只能是 clash、nodes 或 base64")
+		return nil, badRequest("invalid_target", "target 只能是 clash、nodes、stash 或 base64")
 	}
 	out := &Output{Sub: s, Format: f}
 	g := generator.For(f)

@@ -166,7 +166,7 @@ function latencyViewRaw(id) {
   const l = latency.value[id]
   if (!l) return null
   if (l.error === 'udp') return { text: t('nodes.latencyUdp'), cls: 'text-subtle', tip: t('nodes.latencyUdpTip') }
-  if (l.error === 'na') return { text: t('nodes.latencyNa'), cls: 'text-subtle', tip: t('nodes.latencyNaTip') }
+  if (l.error === 'na') return { text: t('nodes.latencyNa'), cls: 'text-subtle', tip: l.detail || t('nodes.latencyNaTip') }
   if (l.error === 'timeout') return { text: t('nodes.latencyFail'), cls: 'text-bad', tip: t('nodes.latencyTimeoutTip') }
   if (l.error === 'invalid') return { text: t('nodes.latencyInvalid'), cls: 'text-bad', tip: l.detail || '' }
   if (l.error) return { text: t('nodes.latencyUnreachable'), cls: 'text-bad', tip: l.detail || '' }

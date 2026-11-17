@@ -38,7 +38,7 @@ export default {
     batchDeleteTitle: '批量删除', batchDeleteConfirm: '确定删除选中的 {n} 个节点吗？此操作无法撤销。',
     latencyUdp: 'UDP', latencyUdpTip: '基于 QUIC/UDP 的协议无法用 TCP 测试', latencyNa: '—', latencyNaTip: '该节点没有固定的服务器地址（组网类或多对端），无法测试', latencyFail: '超时', latencyTimeoutTip: '在超时时间内未通过该节点完成测试请求', latencyUnreachable: '失败', latencyInvalid: '配置错误',
     fromSource: '来自远程订阅', toggled: '已更新节点状态',
-    importTitle: '导入节点', importText: '分享链接或 Clash YAML', importPlaceholder: '每行一条分享链接：vmess:// vless:// trojan:// ss:// ssr:// hysteria:// hysteria2:// hy2:// tuic:// anytls:// wireguard:// wg:// socks5:// http(s):// snell:// mierus:// ssh:// sudoku:// tt://\n\n也可直接粘贴 Clash / Mihomo YAML（proxies: 列表），支持全部 24 种节点类型',
+    importTitle: '导入节点', importText: '分享链接或 Clash YAML', importPlaceholder: '每行一条分享链接：vmess:// vless:// trojan:// ss:// ssr:// hysteria:// hysteria2:// hy2:// tuic:// juicity:// anytls:// wireguard:// wg:// socks5:// http(s):// snell:// mierus:// ssh:// sudoku:// tt://\n\n也可直接粘贴 Clash / Mihomo YAML（proxies: 列表），支持全部 25 种节点类型（Juicity 仅 Stash、dae 等支持，Mihomo 订阅中会自动略过）',
     importTags: '附加标签（可选）', importTagsHint: '地区标签（如 HK、JP）会根据名称自动识别。YAML 中未识别的字段会原样保留。', importSubmit: '解析并导入',
     importResult: '成功导入 {ok} 个，失败 {failed} 行', importNone: '没有可导入的内容', importFailedTitle: '以下行解析失败',
     line: '第 {n} 行', importAgain: '继续导入', importEmpty: '请粘贴至少一条分享链接',

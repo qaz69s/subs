@@ -31,6 +31,7 @@ const (
 	TypeTailscale   = "tailscale"
 	TypeZeroTier    = "zerotier"
 	TypeEasyTier    = "easytier"
+	TypeJuicity     = "juicity" // not a Mihomo type: Stash YAML, dae and share links only
 )
 
 // SupportedTypes lists every node type the system understands.
@@ -38,8 +39,12 @@ var SupportedTypes = []string{
 	TypeVmess, TypeVless, TypeTrojan, TypeSS, TypeSSR, TypeHysteria, TypeHysteria2, TypeTUIC,
 	TypeAnyTLS, TypeSocks5, TypeHTTP, TypeSnell, TypeWireGuard, TypeMieru, TypeSSH, TypeSudoku,
 	TypeTrustTunnel, TypeShadowQUIC, TypeMasque, TypeGostRelay, TypeOpenVPN,
-	TypeTailscale, TypeZeroTier, TypeEasyTier,
+	TypeTailscale, TypeZeroTier, TypeEasyTier, TypeJuicity,
 }
+
+// MihomoUnsupported reports types Mihomo cannot load; they are left out of
+// Mihomo YAML so one unknown proxy does not break the whole config.
+func MihomoUnsupported(t string) bool { return t == TypeJuicity }
 
 // PseudoTypes are Mihomo `proxies` types that are routing actions rather
 // than proxies; they are rejected on import with a dedicated message.

@@ -509,3 +509,34 @@ func TestDetectRegionExt(t *testing.T) {
 		}
 	}
 }
+
+func TestJuicityLink(t *testing.T) {
+	link := "juicity://00000000-0000-0000-0000-000000000001:pw@example.com:443?congestion_control=bbr&sni=www.example.com&allow_insecure=1&pinned_certchain_sha256=abc#JP"
+	n, err := ParseLink(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n.Type != "juicity" || n.Server != "example.com" || n.Port != 443 || n.Name != "JP" {
+		t.Fatalf("node: %+v", n)
+	}
+	if n.Params["uuid"] != "00000000-0000-0000-0000-000000000001" || n.Params["password"] != "pw" || n.Params["sni"] != "www.example.com" || n.Params["skip-cert-verify"] != true || n.Params["congestion-controller"] != "bbr" || n.Params["pinned-certchain-sha256"] != "abc" {
+		t.Fatalf("params: %v", n.Params)
+	}
+	if err := Validate(n); err != nil {
+		t.Fatal(err)
+	}
+	out, err := Encode(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n2, err := ParseLink(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(n2.Params, n.Params) || n2.Name != n.Name {
+		t.Fatalf("round trip: %s → %v", out, n2.Params)
+	}
+	if _, err := ParseLink("juicity://only-uuid@example.com:443"); err == nil {
+		t.Fatal("want error without password")
+	}
+}

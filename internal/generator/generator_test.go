@@ -42,6 +42,7 @@ func sampleLinks() []string {
 		"hysteria2://letmein@tw.example.com:443?sni=tw.example.com&obfs=salamander&obfs-password=gawrgura#🇹🇼 台湾 Hysteria2",
 		"hy2://letmein@tw2.example.com:443,20000-30000?sni=tw2.example.com#TW Hy2 hop",
 		"tuic://b831381d-6324-4d53-ad4f-8cda48b30811:tuicpw@kr.example.com:443?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni=kr.example.com#🇰🇷 韩国 TUIC",
+		"juicity://c1d2e3f4-0000-4000-8000-000000000001:jpw@jp.example.com:443?congestion_control=bbr&sni=jp.example.com#Juicity-Test",
 	}
 }
 
@@ -406,7 +407,7 @@ func TestDetectFormat(t *testing.T) {
 	}{
 		{"", "", "clash-verge/v1.7.7", FormatClash, true},
 		{"", "", "mihomo/1.19", FormatClash, true},
-		{"", "", "Stash/2.4 Clash/1.9", FormatClash, true},
+		{"", "", "Stash/2.4 Clash/1.9", FormatStash, true},
 		{"", "", "Shadowrocket/2070", FormatBase64, true},
 		{"", "", "v2rayN/6.0", FormatBase64, true},
 		{"", "", "SFA/1.9 (sing-box 1.9)", FormatBase64, true},

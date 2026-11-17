@@ -81,6 +81,7 @@ export const nodeTypes = [
   { type: 'hysteria', label: 'Hysteria', schemes: ['hysteria'], params: { 'auth-str': '', up: '30 Mbps', down: '200 Mbps', sni: '' } },
   { type: 'hysteria2', label: 'Hysteria2', schemes: ['hysteria2', 'hy2'], params: { password: '', sni: '' } },
   { type: 'tuic', label: 'TUIC', schemes: ['tuic'], params: { uuid: '', password: '', alpn: ['h3'], 'congestion-controller': 'bbr' } },
+  { type: 'juicity', label: 'Juicity', schemes: ['juicity'], params: { uuid: '', password: '', sni: '', 'congestion-controller': 'bbr', udp: true } },
   { type: 'anytls', label: 'AnyTLS', schemes: ['anytls'], params: { password: '', sni: '', 'client-fingerprint': 'chrome', udp: true } },
   { type: 'socks5', label: 'SOCKS5', schemes: ['socks5', 'socks'], params: { username: '', password: '', udp: true } },
   { type: 'http', label: 'HTTP(S)', schemes: ['http', 'https'], params: { username: '', password: '', tls: false } },

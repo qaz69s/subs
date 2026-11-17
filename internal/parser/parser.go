@@ -110,6 +110,8 @@ func ParseLink(link string) (*model.Node, error) {
 		n, err = parseHysteria2(link)
 	case "tuic":
 		n, err = parseTUIC(link)
+	case "juicity":
+		n, err = parseJuicity(link)
 	case "anytls":
 		n, err = parseAnyTLS(link)
 	case "ssr":

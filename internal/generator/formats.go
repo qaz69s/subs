@@ -16,6 +16,7 @@ const (
 	FormatClash  Format = "clash"
 	FormatBase64 Format = "base64"
 	FormatNodes  Format = "nodes" // Mihomo YAML with only proxies (for proxy-providers)
+	FormatStash  Format = "stash" // like nodes, but keeps types only Stash understands (juicity)
 )
 
 // Generator renders one output format.
@@ -50,7 +51,7 @@ func For(f Format) Generator {
 	switch f {
 	case FormatBase64:
 		return base64Gen{}
-	case FormatNodes:
+	case FormatNodes, FormatStash:
 		return nodesGen{}
 	}
 	return clashGen{}
@@ -91,6 +92,8 @@ func ParseTarget(target string) (Format, bool) {
 		return FormatBase64, true
 	case "nodes", "provider", "proxies":
 		return FormatNodes, true
+	case "stash":
+		return FormatStash, true
 	}
 	return "", false
 }
@@ -114,7 +117,9 @@ func DetectFormat(target, flag, ua string) (Format, bool) {
 
 func fromClient(s string) Format {
 	switch {
-	case containsAny(s, "clash", "mihomo", "stash", "verge", "nyanpasu", "meta", "flclash", "koala"):
+	case strings.Contains(s, "stash"):
+		return FormatStash
+	case containsAny(s, "clash", "mihomo", "verge", "nyanpasu", "meta", "flclash", "koala"):
 		return FormatClash
 	case containsAny(s, "v2ray", "sing-box", "singbox", "sfa", "sfi", "sfm", "sft", "hiddify", "shadowrocket", "quantumult", "surge", "loon", "nekobox", "nekoray", "v2box", "passwall", "ssrplus", "streisand"):
 		return FormatBase64

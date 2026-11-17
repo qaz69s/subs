@@ -57,6 +57,10 @@ func (a *App) TestNodes(ctx context.Context, ids []int64) ([]LatencyResult, erro
 			out[i].Error = "na"
 			continue
 		}
+		if model.MihomoUnsupported(n.Type) {
+			out[i].Error, out[i].Detail = "na", "测速基于 Mihomo 内核，不支持该协议，无法测试"
+			continue
+		}
 		wg.Add(1)
 		go func(i int, n *model.Node) {
 			defer wg.Done()

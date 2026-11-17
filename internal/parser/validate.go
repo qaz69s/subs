@@ -101,6 +101,10 @@ func Validate(n *model.Node) error {
 		if pr := str("protocol"); !ssrProtocols[pr] {
 			return errf("bad_protocol", "SSR 协议无效：%q", truncate(pr, 40))
 		}
+	case model.TypeJuicity:
+		if !has("uuid") || !has("password") {
+			return errf("missing_uuid", "Juicity 需要 UUID 和密码")
+		}
 	case model.TypeTUIC:
 		if !has("token") && (!has("uuid") || !has("password")) {
 			return errf("missing_uuid", "TUIC 需要 UUID 和密码（v5）或 token（v4）")
