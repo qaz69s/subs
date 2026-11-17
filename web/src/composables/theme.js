@@ -26,29 +26,57 @@ function apply() {
 mq.addEventListener('change', apply)
 apply()
 
+// Switching theme: a circle of the new colours grows out from the button that
+// was tapped (View Transitions API, Chrome/Edge/Safari 18+). Browsers without
+// it get a short colour cross-fade. Both are skipped for reduced motion.
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const snapshot = () => document.documentElement.className + '|' + (document.documentElement.getAttribute('data-palette') || '')
 let animTimer = 0
-export function setTheme(mode) {
-  // Cross-fade colours while switching (skipped for reduced motion via CSS).
+
+function switchWith(change, e) {
   const root = document.documentElement
+  const before = snapshot()
+  if (reduced.matches) { change(); apply(); return }
+  if (document.startViewTransition) {
+    // Nothing visible changes (e.g. 跟随系统 → 浅色 while the system is light): no animation.
+    const x = e && e.clientX ? e.clientX : window.innerWidth / 2
+    const y = e && e.clientY ? e.clientY : 0
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    let changed = false
+    const vt = document.startViewTransition(() => { change(); apply(); changed = snapshot() !== before })
+    vt.ready.then(() => {
+      if (!changed) return
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    }).catch(() => {})
+    return
+  }
   root.classList.add('theme-anim')
   clearTimeout(animTimer)
   animTimer = setTimeout(() => root.classList.remove('theme-anim'), 400)
-  themeMode.value = mode
-  try { localStorage.setItem(KEY, mode) } catch { /* private mode */ }
+  change()
   apply()
 }
 
-export function setPalette(id) {
-  const root = document.documentElement
-  root.classList.add('theme-anim')
-  clearTimeout(animTimer)
-  animTimer = setTimeout(() => root.classList.remove('theme-anim'), 400)
-  palette.value = id
-  try { localStorage.setItem(PKEY, id) } catch { /* private mode */ }
-  apply()
+export function setTheme(mode, e) {
+  if (mode === themeMode.value) return
+  switchWith(() => {
+    themeMode.value = mode
+    try { localStorage.setItem(KEY, mode) } catch { /* private mode */ }
+  }, e)
 }
 
-export function cycleTheme() {
+export function setPalette(id, e) {
+  if (id === palette.value) return
+  switchWith(() => {
+    palette.value = id
+    try { localStorage.setItem(PKEY, id) } catch { /* private mode */ }
+  }, e)
+}
+
+export function cycleTheme(e) {
   const order = ['system', 'light', 'dark']
-  setTheme(order[(order.indexOf(themeMode.value) + 1) % order.length])
+  setTheme(order[(order.indexOf(themeMode.value) + 1) % order.length], e)
 }

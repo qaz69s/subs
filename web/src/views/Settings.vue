@@ -115,7 +115,7 @@ async function onFile(ev) {
         <div class="inline-flex rounded-lg bg-surface-2 p-1" role="radiogroup" :aria-label="t('theme.mode')">
           <button v-for="m in ['system', 'light', 'dark']" :key="m" type="button" role="radio" :aria-checked="themeMode === m"
             class="h-8 rounded-md px-3 text-[13px] font-medium transition-colors" :class="themeMode === m ? 'bg-surface text-fg shadow-sm' : 'text-muted hover:text-fg'"
-            @click="setTheme(m)">{{ t('theme.' + m) }}</button>
+            @click="setTheme(m, $event)">{{ t('theme.' + m) }}</button>
         </div>
       </div>
       <div>
@@ -124,7 +124,7 @@ async function onFile(ev) {
           <button v-for="p in palettes" :key="p.id" type="button" role="radio" :aria-checked="palette === p.id"
             class="flex h-11 items-center gap-2.5 rounded-lg border px-3 text-sm font-medium transition-all active:scale-[0.97]"
             :class="palette === p.id ? 'border-accent bg-accent-soft text-accent-text' : 'border-line hover:border-line-strong'"
-            @click="setPalette(p.id)">
+            @click="setPalette(p.id, $event)">
             <span class="relative size-5 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10" aria-hidden="true">
               <span class="absolute inset-0" :style="{ background: p.swatch[0] }" />
               <span class="absolute inset-y-0 right-0 w-1/2" :style="{ background: p.swatch[1] }" />

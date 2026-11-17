@@ -247,7 +247,12 @@ html { scrollbar-gutter: stable; }
 /* Chart bars grow from the bottom */
 .bar-grow { transform-origin: bottom; animation: grow-y 600ms var(--ease-out) backwards; }
 
-/* Theme switch cross-fade */
+/* Theme switch: circular reveal (theme.js); the old view stays put underneath */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* Theme switch cross-fade (fallback for browsers without View Transitions) */
 .theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
   transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease !important;
 }
