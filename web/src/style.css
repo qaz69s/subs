@@ -247,7 +247,12 @@ html { scrollbar-gutter: stable; }
 /* Chart bars grow from the bottom */
 .bar-grow { transform-origin: bottom; animation: grow-y 600ms var(--ease-out) backwards; }
 
-/* Theme switch (theme.js): no per-element colour transitions while the page swaps */
+/* Theme switch (theme.js): cross-fade the before/after snapshots */
+::view-transition-group(root) { animation-duration: 420ms; }
+::view-transition-old(root) { animation: vt-theme-out 420ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+::view-transition-new(root) { animation: vt-theme-in 420ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes vt-theme-out { to { opacity: 0; } }
+@keyframes vt-theme-in { from { opacity: 0; } }
 .theme-switching, .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
 /* Theme switch cross-fade (fallback for browsers without View Transitions) */
