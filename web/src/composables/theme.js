@@ -17,53 +17,61 @@ const PKEY = 'palette'
 const savedPalette = localStorage.getItem(PKEY)
 export const palette = ref(palettes.some((p) => p.id === savedPalette) ? savedPalette : 'indigo')
 
-function apply() {
-  if (palette.value === 'indigo') document.documentElement.removeAttribute('data-palette')
-  else document.documentElement.setAttribute('data-palette', palette.value)
-  const dark = themeMode.value === 'dark' || (themeMode.value === 'system' && mq.matches)
+function applyState(mode, pal) {
+  if (pal === 'indigo') document.documentElement.removeAttribute('data-palette')
+  else document.documentElement.setAttribute('data-palette', pal)
+  const dark = mode === 'dark' || (mode === 'system' && mq.matches)
   document.documentElement.classList.toggle('dark', dark)
 }
+function apply() { applyState(themeMode.value, palette.value) }
 mq.addEventListener('change', apply)
 apply()
 
-// Switching theme: a circle of the new colours grows out from the button that
-// was tapped (View Transitions API, Chrome/Edge/Safari 18+). Browsers without
-// it get a short colour cross-fade. Both are skipped for reduced motion.
+// Switching theme: a disc in the new background colour grows from the button
+// that was tapped, the page switches underneath it, then the disc fades away.
+// Only transform and opacity are animated, so the GPU compositor runs it at
+// full frame rate even on phones (clip-path reveals repaint every frame).
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 const snapshot = () => document.documentElement.className + '|' + (document.documentElement.getAttribute('data-palette') || '')
-let animTimer = 0
+let busy = null
 
 function switchWith(change, e) {
   const root = document.documentElement
   const before = snapshot()
-  if (reduced.matches) { change(); apply(); return }
-  if (document.startViewTransition) {
-    // Nothing visible changes (e.g. 跟随系统 → 浅色 while the system is light): no animation.
-    const x = e && e.clientX ? e.clientX : window.innerWidth / 2
-    const y = e && e.clientY ? e.clientY : 0
-    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-    let changed = false
-    // No per-element colour transitions while the snapshots are taken, so the
-    // page underneath is already settled and nothing repaints at the end.
-    root.classList.add('theme-switching')
-    const vt = document.startViewTransition(() => { change(); apply(); changed = snapshot() !== before })
-    vt.ready.then(() => {
-      if (!changed) return
-      // Even speed to the corners: a strong ease-out crawls over the last
-      // stretch and reads as a hitch just before the screen fills.
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 500, easing: 'cubic-bezier(0.4, 0, 0.55, 1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' },
-      )
-    }).catch(() => {})
-    vt.finished.finally(() => root.classList.remove('theme-switching'))
-    return
-  }
-  root.classList.add('theme-anim')
-  clearTimeout(animTimer)
-  animTimer = setTimeout(() => root.classList.remove('theme-anim'), 400)
+  const prevState = { mode: themeMode.value, palette: palette.value }
   change()
   apply()
+  const after = snapshot()
+  if (reduced.matches || after === before || !root.animate) return
+  // Read the new background, then show the old colours again while the disc grows.
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim()
+  // The buttons already show the new choice; only the page keeps the old colours for now.
+  applyState(prevState.mode, prevState.palette)
+
+  if (busy) busy.remove()
+  const x = e && e.clientX ? e.clientX : window.innerWidth / 2
+  const y = e && e.clientY ? e.clientY : 0
+  const r = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)))
+  const disc = document.createElement('div')
+  disc.setAttribute('aria-hidden', 'true')
+  Object.assign(disc.style, {
+    position: 'fixed', left: x - r + 'px', top: y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px',
+    borderRadius: '50%', background: bg, zIndex: 2147483647, pointerEvents: 'none',
+    transform: 'scale(0)', willChange: 'transform, opacity',
+  })
+  document.body.appendChild(disc)
+  busy = disc
+  const grow = disc.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' })
+  grow.finished.then(() => {
+    // Swap the page under the disc in one go (no per-element colour transitions).
+    root.classList.add('theme-switching')
+    apply()
+    requestAnimationFrame(() => {
+      root.classList.remove('theme-switching')
+      disc.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' })
+        .finished.then(() => { disc.remove(); if (busy === disc) busy = null })
+    })
+  }).catch(() => { disc.remove() })
 }
 
 export function setTheme(mode, e) {
