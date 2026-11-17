@@ -9,6 +9,7 @@ import { confirm } from '../composables/confirm'
 import { fmtRelative, copyText } from '../composables/format'
 import EmptyState from '../components/EmptyState.vue'
 import { formatLabels } from '../composables/configExamples'
+import { warmEditor } from '../components/cmLoader'
 
 const router = useRouter()
 const items = ref([])
@@ -24,7 +25,12 @@ async function load() {
   }
 }
 { const c = peek('/templates'); if (c) { items.value = c.items; loading.value = false } }
-onMounted(load)
+onMounted(() => {
+  load()
+  // Have the editor page and CodeMirror ready before 新建配置 / 编辑 is tapped.
+  import('./TemplateEdit.vue').catch(() => {})
+  warmEditor()
+})
 
 async function duplicate(tp) {
   try {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Plus, Upload, CloudDownload, Search, Pencil, Trash2, Gauge, ArrowUp, ArrowDown, Loader2, X, Cloud, Eye, EyeOff } from 'lucide-vue-next'
 import { api, peek } from '../api'
 import { t } from '../i18n'
@@ -48,7 +48,20 @@ async function load() {
   }
 }
 { const c = peek('/nodes'); if (c) { nodes.value = c.items; tags.value = c.tags; loading.value = false } }
-onMounted(load)
+onMounted(() => {
+  load()
+  // Warm the remote-subscription list so that dialog opens with data already there.
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 600))
+  idle(() => { api.get('/sources').catch(() => {}) }, { timeout: 2500 })
+})
+
+// Paint the first screenful straight away and the rest one frame later, so
+// opening the page (and its slide-in) is not held up by hundreds of rows.
+const FIRST = 30
+const renderCap = ref(FIRST)
+let capTimer = 0
+capTimer = setTimeout(() => { renderCap.value = Infinity }, 260) // after the page slide-in (220ms)
+onBeforeUnmount(() => clearTimeout(capTimer))
 
 const filtered = computed(() => {
   const s = q.value.trim().toLowerCase()
@@ -61,7 +74,7 @@ const filtered = computed(() => {
   })
 })
 watch([q, group, status], () => { limit.value = 200 })
-const visible = computed(() => filtered.value.slice(0, limit.value))
+const visible = computed(() => filtered.value.slice(0, Math.min(limit.value, renderCap.value)))
 const filtering = computed(() => !!(q.value || group.value || status.value))
 const tagList = computed(() => Object.keys(tags.value).sort())
 
@@ -154,14 +167,20 @@ async function runTest(ids) {
 }
 const testTargets = () => (selected.value.size ? [...selected.value] : filtered.value.map((n) => n.id).slice(0, 500))
 
-function latencyView(id) {
-  const v = latencyViewRaw(id)
-  if (v && v.tip && masked.value) {
-    const n = nodes.value.find((x) => x.id === id)
-    if (n) v.tip = maskIn(v.tip, n.server)
+// One pass over the results instead of several look-ups per row on every render.
+const latencyMap = computed(() => {
+  const m = {}
+  const ids = Object.keys(latency.value)
+  if (!ids.length) return m
+  const byId = masked.value ? new Map(nodes.value.map((n) => [n.id, n])) : null
+  for (const k of ids) {
+    const v = latencyViewRaw(k)
+    if (v && v.tip && byId) { const n = byId.get(Number(k)) || byId.get(k); if (n) v.tip = maskIn(v.tip, n.server) }
+    m[k] = v
   }
-  return v
-}
+  return m
+})
+const latencyView = (id) => latencyMap.value[id] || null
 function latencyViewRaw(id) {
   const l = latency.value[id]
   if (!l) return null
@@ -252,7 +271,7 @@ function clearFilters() { q.value = ''; group.value = ''; status.value = '' }
         <span class="text-right">{{ t('common.actions') }}</span>
       </div>
       <ul class="stagger divide-y divide-line">
-        <li v-for="n in visible" :key="n.id" class="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-hover/60 md:grid-cols-[1.25rem_minmax(0,1.6fr)_6.5rem_minmax(0,1.3fr)_4.5rem_3rem_7.5rem]" :class="{ 'bg-accent-soft/40': selected.has(n.id) }">
+        <li v-for="n in visible" :key="n.id" class="node-row grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 transition-colors hover:bg-hover/60 md:grid-cols-[1.25rem_minmax(0,1.6fr)_6.5rem_minmax(0,1.3fr)_4.5rem_3rem_7.5rem]" :class="{ 'bg-accent-soft/40': selected.has(n.id) }">
           <input type="checkbox" class="checkbox" :checked="selected.has(n.id)" :aria-label="n.name" @change="toggle(n.id)" />
           <div class="min-w-0">
             <div class="flex min-w-0 items-center gap-1.5">

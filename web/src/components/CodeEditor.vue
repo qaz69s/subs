@@ -1,15 +1,6 @@
-
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { EditorState, Compartment } from '@codemirror/state'
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, placeholder as cmPlaceholder } from '@codemirror/view'
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
-import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching, foldGutter, foldKeymap, indentUnit } from '@codemirror/language'
-import { searchKeymap, highlightSelectionMatches } from '@codemirror/search'
-import { lintGutter, setDiagnostics } from '@codemirror/lint'
-import { yaml } from '@codemirror/lang-yaml'
-import { json } from '@codemirror/lang-json'
-import { tags } from '@lezer/highlight'
+import { loadEditor } from './cmLoader'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -21,91 +12,47 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 const host = ref(null)
-let view = null
-const ro = new Compartment()
+const ready = ref(false)
+let ed = null
+let dead = false
+let pending = [] // calls made before the editor exists
 
-// Token colours use theme variables so both light and dark meet contrast.
-const highlight = HighlightStyle.define([
-  { tag: [tags.propertyName, tags.definition(tags.propertyName)], color: 'var(--accent-text)' },
-  { tag: [tags.string, tags.special(tags.string)], color: 'var(--ok)' },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: 'var(--warn)' },
-  { tag: [tags.comment, tags.lineComment], color: 'var(--subtle)', fontStyle: 'italic' },
-  { tag: [tags.keyword, tags.operator, tags.punctuation, tags.separator, tags.squareBracket, tags.brace], color: 'var(--muted)' },
-  { tag: [tags.labelName, tags.meta, tags.typeName], color: 'var(--bad)' },
-])
 
-function toDiagnostics(state, list) {
-  const out = []
-  for (const d of list || []) {
-    const ln = Math.min(Math.max(d.line || 1, 1), state.doc.lines)
-    const line = state.doc.line(ln)
-    out.push({ from: line.from, to: Math.max(line.to, line.from), severity: d.severity === 'warning' || d.severity === 'info' ? d.severity : 'error', message: d.message })
-  }
-  return out
-}
+// Wait until the opening page/dialog animation is over (and the browser has
+// painted it) before building the editor, so the slide-in stays smooth.
+const afterPaint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-onMounted(() => {
-  const state = EditorState.create({
-    doc: props.modelValue,
-    extensions: [
-      lineNumbers(),
-      foldGutter(),
-      lintGutter(),
-      highlightActiveLineGutter(),
-      highlightActiveLine(),
-      drawSelection(),
-      history(),
-      indentOnInput(),
-      bracketMatching(),
-      highlightSelectionMatches(),
-      indentUnit.of('  '),
-      EditorState.tabSize.of(2),
-      syntaxHighlighting(highlight),
-      props.language === 'json' ? json() : props.language === 'text' ? [] : yaml(),
-      keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, ...foldKeymap, indentWithTab]),
-      ro.of([EditorState.readOnly.of(props.readOnly), EditorView.editable.of(!props.readOnly)]),
-      props.placeholder ? cmPlaceholder(props.placeholder) : [],
-      EditorView.contentAttributes.of({ 'aria-label': props.label || 'editor', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off', tabindex: '0' }),
-      EditorView.lineWrapping,
-      EditorView.updateListener.of((u) => {
-        if (u.docChanged) emit('update:modelValue', u.state.doc.toString())
-      }),
-    ],
+onMounted(async () => {
+  const [m] = await Promise.all([loadEditor(), sleep(230)])
+  await afterPaint()
+  if (dead || !host.value) return
+  ed = m.createEditor(host.value, {
+    doc: props.modelValue, language: props.language, readOnly: props.readOnly,
+    placeholder: props.placeholder, label: props.label, diagnostics: props.diagnostics,
+    onChange: (v) => emit('update:modelValue', v),
   })
-  view = new EditorView({ state, parent: host.value })
-  if (props.diagnostics.length) view.dispatch(setDiagnostics(view.state, toDiagnostics(view.state, props.diagnostics)))
+  ready.value = true
+  pending.forEach((f) => f())
+  pending = []
 })
 
-watch(() => props.modelValue, (v) => {
-  if (view && v !== view.state.doc.toString()) {
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: v } })
-  }
-})
-watch(() => props.readOnly, (v) => {
-  if (view) view.dispatch({ effects: ro.reconfigure([EditorState.readOnly.of(v), EditorView.editable.of(!v)]) })
-})
-watch(() => props.diagnostics, (d) => {
-  if (view) view.dispatch(setDiagnostics(view.state, toDiagnostics(view.state, d)))
-}, { deep: true })
+watch(() => props.modelValue, (v) => { if (ed && v !== ed.getDoc()) ed.setDoc(v) })
+watch(() => props.readOnly, (v) => { if (ed) ed.setReadOnly(v) })
+watch(() => props.diagnostics, (d) => { if (ed) ed.setDiagnostics(d) }, { deep: true })
 
-function gotoLine(n) {
-  if (!view) return
-  const ln = Math.min(Math.max(n, 1), view.state.doc.lines)
-  const line = view.state.doc.line(ln)
-  view.dispatch({ selection: { anchor: line.from }, effects: EditorView.scrollIntoView(line.from, { y: 'center' }) })
-  view.focus()
-}
-function insertText(text) {
-  if (!view) return
-  const r = view.state.selection.main
-  view.dispatch({ changes: { from: r.from, to: r.to, insert: text }, selection: { anchor: r.from + text.length } })
-  view.focus()
-}
+const call = (f) => (ed ? f() : pending.push(f))
+function gotoLine(n) { call(() => ed.gotoLine(n)) }
+function insertText(text) { call(() => ed.insertText(text)) }
 defineExpose({ gotoLine, insertText })
 
-onBeforeUnmount(() => { if (view) view.destroy() })
+onBeforeUnmount(() => { dead = true; if (ed) ed.destroy() })
 </script>
 
 <template>
-  <div ref="host" class="h-full min-h-0 overflow-hidden" />
+  <div class="relative h-full min-h-0 overflow-hidden">
+    <div ref="host" class="h-full min-h-0" />
+    <!-- Lightweight stand-in until the editor is built: same font and gutter, so nothing jumps. -->
+    <pre v-if="!ready" class="cm-standin mono absolute inset-0 m-0 overflow-hidden whitespace-pre-wrap break-all" aria-hidden="true">{{ modelValue || placeholder }}</pre>
+  </div>
 </template>

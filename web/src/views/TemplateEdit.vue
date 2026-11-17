@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, Loader2, CircleCheck, CircleAlert, TriangleAlert, Copy, Lock, WandSparkles, Link2, RotateCcw, ExternalLink } from 'lucide-vue-next'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -26,6 +26,7 @@ const validating = ref(false)
 const nameError = ref('')
 const subs = ref([])
 const editor = ref(null)
+let timer = 0
 const menu = ref('') // '' | 'examples' | 'subs'
 
 const errorsCount = computed(() => issues.value.filter((i) => i.severity === 'error').length)
@@ -34,33 +35,48 @@ const dirty = computed(() => !builtin.value && (name.value !== original.value.na
 const isMihomo = computed(() => format.value === 'mihomo')
 const clashDeep = computed(() => shareUrl.value ? `clash://install-config?url=${encodeURIComponent(shareUrl.value)}&name=${encodeURIComponent(name.value)}` : '')
 
-async function load() {
-  loading.value = true
+function applyTemplate(tp) {
+  name.value = tp.name
+  format.value = tp.format || 'mihomo'
+  content.value = tp.content
+  builtin.value = !!tp.builtin
+  shareUrl.value = tp.url || ''
+  original.value = { name: tp.name, content: tp.content, format: format.value }
+}
+// Fill the form synchronously from what we already know (starter text, or the
+// cached config list) so the page opens without a skeleton; the network only refreshes.
+function seed() {
   menu.value = ''
+  const cs = peek('/subs')
+  if (cs) subs.value = cs.items
+  if (isNew.value) {
+    const fm = ['mihomo', 'dae', 'text'].includes(route.query.format) ? route.query.format : 'mihomo'
+    applyTemplate({ name: '', format: fm, content: starters[fm], builtin: false, url: '' })
+    loading.value = false
+    return true
+  }
+  const ct = peek('/templates')
+  const tp = ct && ct.items.find((x) => String(x.id) === String(route.params.id))
+  if (tp) { applyTemplate(tp); loading.value = false; return true }
+  loading.value = true
+  return false
+}
+let seededNow = seed() // before first paint
+async function load() {
+  const seeded = seededNow === null ? seed() : seededNow
+  seededNow = null
+  const id = route.params.id
+  api.get('/subs').then((s) => { subs.value = s.items }).catch(() => {})
   try {
-    const s = await api.get('/subs')
-    subs.value = s.items
-    if (isNew.value) {
-      const fm = ['mihomo', 'dae', 'text'].includes(route.query.format) ? route.query.format : 'mihomo'
-      name.value = ''
-      format.value = fm
-      content.value = starters[fm]
-      builtin.value = false
-      shareUrl.value = ''
-      original.value = { name: '', content: content.value, format: fm }
-    } else {
-      const tp = await api.get(`/templates/${route.params.id}`)
-      name.value = tp.name
-      format.value = tp.format || 'mihomo'
-      content.value = tp.content
-      builtin.value = tp.builtin
-      shareUrl.value = tp.url || ''
-      original.value = { name: tp.name, content: tp.content, format: format.value }
+    if (!isNew.value) {
+      const tp = await api.get(`/templates/${id}`)
+      // Do not overwrite what the user already started typing.
+      if (route.params.id === id && (!seeded || !dirty.value)) applyTemplate(tp)
     }
-    validate()
   } catch (e) {
     toast.error(e.message)
     router.replace('/templates')
+    return
   } finally {
     loading.value = false
   }
@@ -68,7 +84,6 @@ async function load() {
 onMounted(load)
 watch(() => route.params.id, (v, o) => { if (v && v !== o && route.name === 'template-edit') load() })
 
-let timer = 0
 let seq = 0
 async function validate() {
   const my = ++seq

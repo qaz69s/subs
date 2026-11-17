@@ -39,7 +39,7 @@ function warm() {
   if (warmed) return
   warmed = true
   const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1200))
-  idle(() => routes.forEach((r) => { if (r.name !== 'template-edit' && typeof r.component === 'function') r.component().catch(() => {}) }))
+  idle(() => routes.forEach((r) => { if (typeof r.component === 'function') r.component().catch(() => {}) }))
 }
 
 router.afterEach((to) => {

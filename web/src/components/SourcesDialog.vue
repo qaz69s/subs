@@ -4,7 +4,7 @@ import { RefreshCw, Trash2, Plus, Loader2, CircleAlert } from 'lucide-vue-next'
 import Modal from './Modal.vue'
 import TagInput from './TagInput.vue'
 import Switch from './Switch.vue'
-import { api } from '../api'
+import { api, peek } from '../api'
 import { t } from '../i18n'
 import { toast } from '../composables/toast'
 import { confirm } from '../composables/confirm'
@@ -23,15 +23,27 @@ const interval = ref(0)
 async function load() {
   loading.value = true
   try {
-    items.value = (await api.get('/sources')).items
-    interval.value = (await api.get('/settings')).sync_interval_minutes
+    const [src, st] = await Promise.all([api.get('/sources'), api.get('/settings')])
+    items.value = src.items
+    interval.value = st.sync_interval_minutes
   } catch (e) {
     toast.error(e.message)
   } finally {
     loading.value = false
   }
 }
-watch(() => props.open, (v) => { if (v) { load(); adding.value = false } })
+// Open with the last known list at once; refresh after the slide-in has finished.
+let openTimer = 0
+watch(() => props.open, (v) => {
+  clearTimeout(openTimer)
+  if (!v) return
+  adding.value = false
+  const c = peek('/sources')
+  const st = peek('/settings')
+  if (c) items.value = c.items
+  if (st) interval.value = st.sync_interval_minutes
+  openTimer = setTimeout(load, c ? 300 : 0)
+})
 
 async function add() {
   Object.keys(errors).forEach((k) => delete errors[k])
