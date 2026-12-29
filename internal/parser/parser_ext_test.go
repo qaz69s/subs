@@ -540,3 +540,61 @@ func TestJuicityLink(t *testing.T) {
 		t.Fatal("want error without password")
 	}
 }
+
+func TestTsubasaLink(t *testing.T) {
+	for _, tc := range []struct {
+		link, server string
+		port         int
+		extra        []any
+	}{
+		{"tsubasa://lk1FakePassw0rdForTests@192.0.2.10:21720?obfs=tls&ipv6=1#tsubasa", "192.0.2.10", 21720, nil},
+		{"tsubasa://lk1FakePassw0rdForTests@[2001:db8:2000:226::fd7b:68cc]:21720?obfs=tls&ipv6=1#tsubasa", "2001:db8:2000:226::fd7b:68cc", 21720, nil},
+		{"tsubasa://lk1Fake%2Fpw%2B%3D%40x@a.example.com:443,[2001:db8::1]:8443,198.51.100.2:9000?ipv6=1&look=quic&sni=www.example.com&paths=2&fec=0&zz-unknown=a%20b#%F0%9F%87%AF%F0%9F%87%B5%20%E6%97%A5%E6%9C%AC%20TS", "a.example.com", 443, []any{"[2001:db8::1]:8443", "198.51.100.2:9000"}},
+	} {
+		n, err := ParseLink(tc.link)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.link, err)
+		}
+		if n.Type != "tsubasa" || n.Server != tc.server || n.Port != tc.port {
+			t.Fatalf("node: %+v", n)
+		}
+		if !reflect.DeepEqual(n.Params["extra-servers"], tc.extra) && !(tc.extra == nil && n.Params["extra-servers"] == nil) {
+			t.Fatalf("extra: %v", n.Params["extra-servers"])
+		}
+		if n.Params["ipv6"] != "1" {
+			t.Fatalf("params: %v", n.Params)
+		}
+		out, err := Encode(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out != tc.link {
+			t.Fatalf("round trip:\n got %s\nwant %s", out, tc.link)
+		}
+		n2, err := ParseLink(out)
+		if err != nil || !reflect.DeepEqual(n2.Params, n.Params) || n2.Name != n.Name {
+			t.Fatalf("re-parse: %v %v", err, n2)
+		}
+	}
+	n, _ := ParseLink("tsubasa://lk1Fake%2Fpw%2B%3D%40x@a.example.com:443#JP")
+	if n.Params["password"] != "lk1Fake/pw+=@x" || n.Name != "JP" {
+		t.Fatalf("decoded: %v %q", n.Params, n.Name)
+	}
+	if !InBase64("tsubasa") {
+		t.Fatal("tsubasa should be in base64")
+	}
+	for _, bad := range []string{
+		"tsubasa://example.com:443",
+		"tsubasa://@example.com:443",
+		"tsubasa://pw@example.com",
+		"tsubasa://pw@example.com:0",
+		"tsubasa://pw@example.com:443,bad",
+	} {
+		if _, err := ParseLink(bad); err == nil {
+			t.Fatalf("want error: %s", bad)
+		}
+	}
+	if n, _ := ParseLink("tsubasa://lk1FakePassw0rdForTests@192.0.2.10:21720#%F0%9F%87%AF%F0%9F%87%B5%20%E6%97%A5%E6%9C%AC%20TS"); DetectRegion(n.Name) != "JP" {
+		t.Fatalf("region: %q", DetectRegion(n.Name))
+	}
+}

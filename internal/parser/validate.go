@@ -105,6 +105,15 @@ func Validate(n *model.Node) error {
 		if !has("uuid") || !has("password") {
 			return errf("missing_uuid", "Juicity 需要 UUID 和密码")
 		}
+	case model.TypeTsubasa:
+		if pstr(p, "password") == "" {
+			return errf("missing_password", "缺少密码")
+		}
+		for _, hp := range plist(p, tsubasaExtraServers) {
+			if _, _, err := splitTsubasaServer(hp); err != nil {
+				return err
+			}
+		}
 	case model.TypeTUIC:
 		if !has("token") && (!has("uuid") || !has("password")) {
 			return errf("missing_uuid", "TUIC 需要 UUID 和密码（v5）或 token（v4）")

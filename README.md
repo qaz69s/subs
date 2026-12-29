@@ -55,6 +55,8 @@
 | `hysteria` | Hysteria (v1) | `hysteria://host:port?protocol=&auth=&peer=&insecure=&upmbps=&downmbps=&alpn=&obfs=xplus&obfsParam=&mport=`（官方 v1 URI） | ✓ | 端口跳跃 |
 | `hysteria2` | Hysteria2 | `hysteria2://` / `hy2://` | ✓ | 端口跳跃、salamander |
 | `tuic` | TUIC | `tuic://` | ✓ | v5（uuid:password）/ v4（token） |
+| `juicity` | Juicity | `juicity://uuid:password@host:port?congestion_control=&sni=&allow_insecure=&pinned_certchain_sha256=` | ✓ | **Mihomo 不支持**：只出现在 Stash YAML 与普通订阅（base64，供 dae 等），Mihomo YAML 中自动略过；无法测速 |
+| `tsubasa` | tsubasa | `tsubasa://<URL 编码的密码>@host:port[,host2:port2]?obfs=tls&ipv6=1&look=quic&sni=&paths=&fec=#名称`（IPv6 地址加方括号；参数见 qaz69s/dae `component/outbound/tsubasa/link.go`） | ✓ | **仅 dae（qaz69s/dae 的 tsubasa 分支）支持**：只出现在普通订阅（base64），Mihomo 与 Stash YAML 中自动略过；无法测速。所有查询参数（含未知的，如 `ipv6=1`）逐项保存为节点参数、原样写回；多个服务器时第一个为 server/port，其余存于 `extra-servers` |
 | `anytls` | AnyTLS | `anytls://password@host[:port]/?sni=&insecure=1`（anytls-go `docs/uri_scheme.md`，缺省端口 443；另接受 `fp`、`alpn`） | ✓ | |
 | `socks5` | SOCKS5 | `socks5://user:pass@host:port`、`socks5h://`、`socks://base64(user:pass)@host:port`（v2rayN）、`socks://base64(user:pass@host:port)`（旧式）；`?tls=1` | ✓（输出为 v2rayN 的 `socks://`） | 缺省端口 1080 |
 | `http` | HTTP(S) | `http://user:pass@host:port`、`https://…?sni=&insecure=1` | ✓ | 必须写明端口且不能带路径，避免把普通网址当成代理 |
@@ -525,6 +527,11 @@ go run ./scripts/bench -url http://127.0.0.1:8080/s/<token> -n 3000 -c 8
 ---
 
 ## 更新记录
+
+**1.11.0**
+- 新增 tsubasa 节点类型（显示名 tsubasa）：导入 `tsubasa://密码@host:port[,host2:port2]?…#名称` 分享链接（IPv4 / IPv6 / 域名），密码 URL 解码保存，全部查询参数（含 `ipv6=1` 等未知参数）与多服务器原样保留，再编码时无损写回。
+- tsubasa 只输出到普通订阅（base64，给 dae 使用）；Clash / Mihomo YAML 与 Stash YAML 中自动略过（两者都不支持该协议）；延迟测试显示“—”（Mihomo 内核不支持）。
+- 节点表单 / YAML 编辑支持 tsubasa；地区标签照常按名称识别。
 
 **1.3.0**
 - 延迟测试由 TCP 握手改为 Mihomo 真实延迟（`url-test` 同款，引入 `github.com/metacubex/mihomo` v1.19.33 作为库）；UDP/QUIC 协议不再跳过；新增 `LATENCY_TEST_URL`、`LATENCY_TIMEOUT_MS`、`LATENCY_UNIFIED_DELAY`；API 结果新增 `detail` 字段与 `failed`/`invalid` 错误码（不再返回 `udp`/`unreachable`）；前端每批 32 个节点，悬停显示失败原因。

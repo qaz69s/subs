@@ -43,6 +43,7 @@ func sampleLinks() []string {
 		"hy2://letmein@tw2.example.com:443,20000-30000?sni=tw2.example.com#TW Hy2 hop",
 		"tuic://b831381d-6324-4d53-ad4f-8cda48b30811:tuicpw@kr.example.com:443?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni=kr.example.com#🇰🇷 韩国 TUIC",
 		"juicity://c1d2e3f4-0000-4000-8000-000000000001:jpw@jp.example.com:443?congestion_control=bbr&sni=jp.example.com#Juicity-Test",
+		"tsubasa://lk1FakePassw0rdForTests@[2001:db8::1]:21720?obfs=tls&ipv6=1#Tsubasa-Test",
 	}
 }
 

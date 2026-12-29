@@ -294,11 +294,16 @@ func filterNodes(all []*model.Node, s *model.Sub) []*model.Node {
 	return all
 }
 
-// mihomoOnly drops nodes Mihomo cannot load (juicity).
-func mihomoOnly(nodes []*model.Node) []*model.Node {
+// mihomoOnly drops nodes Mihomo cannot load (juicity, tsubasa).
+func mihomoOnly(nodes []*model.Node) []*model.Node { return dropTypes(nodes, model.MihomoUnsupported) }
+
+// stashOnly drops nodes Stash cannot load (tsubasa).
+func stashOnly(nodes []*model.Node) []*model.Node { return dropTypes(nodes, model.StashUnsupported) }
+
+func dropTypes(nodes []*model.Node, drop func(string) bool) []*model.Node {
 	out := nodes[:0:0]
 	for _, n := range nodes {
-		if !model.MihomoUnsupported(n.Type) {
+		if !drop(n.Type) {
 			out = append(out, n)
 		}
 	}
@@ -315,8 +320,11 @@ func (a *App) render(ctx context.Context, s *model.Sub, f generator.Format) ([]b
 	if f == generator.FormatClash {
 		f = generator.FormatNodes
 	}
-	if f == generator.FormatNodes {
+	switch f {
+	case generator.FormatNodes:
 		nodes = mihomoOnly(nodes)
+	case generator.FormatStash:
+		nodes = stashOnly(nodes)
 	}
 	return generator.For(f).Generate("", nodes)
 }
