@@ -57,6 +57,7 @@
 | `tuic` | TUIC | `tuic://` | ✓ | v5（uuid:password）/ v4（token） |
 | `juicity` | Juicity | `juicity://uuid:password@host:port?congestion_control=&sni=&allow_insecure=&pinned_certchain_sha256=` | ✓ | **Mihomo 不支持**：只出现在 Stash YAML 与普通订阅（base64，供 dae 等），Mihomo YAML 中自动略过；无法测速 |
 | `tsubasa` | tsubasa | `tsubasa://<URL 编码的密码>@host:port[,host2:port2]?obfs=tls&ipv6=1&look=quic&sni=&paths=&fec=#名称`（IPv6 地址加方括号；参数见 qaz69s/dae `component/outbound/tsubasa/link.go`） | ✓ | **仅 dae（qaz69s/dae 的 tsubasa 分支）支持**：只出现在普通订阅（base64），Mihomo 与 Stash YAML 中自动略过；无法测速。所有查询参数（含未知的，如 `ipv6=1`）逐项保存为节点参数、原样写回；多个服务器时第一个为 server/port，其余存于 `extra-servers` |
+| `tidal` | 潮汐 Tidal | `tidal://<URL 编码的密码>@host:port?sni=&pin=&mode=&cc=&pktfec=#名称`（IPv6 地址加方括号；参数见 qaz69s/Tidal 与 qaz69s/dae `component/outbound/tidal`） | ✓ | **仅 dae（qaz69s/dae 的 tidal 分支）支持**：只出现在普通订阅（base64），Mihomo 与 Stash YAML 中自动略过；无法测速。所有查询参数（含未知的）逐项保存为节点参数、原样写回 |
 | `anytls` | AnyTLS | `anytls://password@host[:port]/?sni=&insecure=1`（anytls-go `docs/uri_scheme.md`，缺省端口 443；另接受 `fp`、`alpn`） | ✓ | |
 | `socks5` | SOCKS5 | `socks5://user:pass@host:port`、`socks5h://`、`socks://base64(user:pass)@host:port`（v2rayN）、`socks://base64(user:pass@host:port)`（旧式）；`?tls=1` | ✓（输出为 v2rayN 的 `socks://`） | 缺省端口 1080 |
 | `http` | HTTP(S) | `http://user:pass@host:port`、`https://…?sni=&insecure=1` | ✓ | 必须写明端口且不能带路径，避免把普通网址当成代理 |
@@ -527,6 +528,11 @@ go run ./scripts/bench -url http://127.0.0.1:8080/s/<token> -n 3000 -c 8
 ---
 
 ## 更新记录
+
+**1.12.0**
+- 新增潮汐（Tidal）节点类型：导入 `tidal://密码@host:port?sni=&pin=#名称` 分享链接（IPv4 / IPv6 / 域名），密码 URL 解码保存，全部查询参数原样保留，再编码时无损写回。
+- 潮汐只输出到普通订阅（base64，给 dae 的 tidal 分支使用）；Clash / Mihomo YAML 与 Stash YAML 中自动略过；延迟测试显示“—”。
+- 节点表单 / YAML 编辑支持潮汐；地区标签照常按名称识别。
 
 **1.11.0**
 - 新增 tsubasa 节点类型（显示名 tsubasa）：导入 `tsubasa://密码@host:port[,host2:port2]?…#名称` 分享链接（IPv4 / IPv6 / 域名），密码 URL 解码保存，全部查询参数（含 `ipv6=1` 等未知参数）与多服务器原样保留，再编码时无损写回。

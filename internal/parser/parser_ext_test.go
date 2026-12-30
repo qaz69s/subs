@@ -598,3 +598,52 @@ func TestTsubasaLink(t *testing.T) {
 		t.Fatalf("region: %q", DetectRegion(n.Name))
 	}
 }
+
+func TestTidalLink(t *testing.T) {
+	pin := "33b44d5f1a22ea035372e77bcd3363a81813cf03658cb59daa00f1f319b8f124"
+	for _, tc := range []struct {
+		link, server string
+		port         int
+	}{
+		{"tidal://FakeTidalPassw0rd@192.0.2.20:63731?sni=www.bing.com&pin=" + pin + "#Tidal", "192.0.2.20", 63731},
+		{"tidal://FakeTidalPassw0rd@[2001:db8::20]:443?sni=www.bing.com&pin=" + pin + "&mode=quic&cc=brutal:200&pktfec=0#Tidal6", "2001:db8::20", 443},
+		{"tidal://Fake%2Fpw%2B%3D%40x@a.example.com:443?sni=a.example.com&zz-unknown=a%20b#%F0%9F%87%AF%F0%9F%87%B5%20%E6%97%A5%E6%9C%AC%20%E6%BD%AE%E6%B1%90", "a.example.com", 443},
+	} {
+		n, err := ParseLink(tc.link)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.link, err)
+		}
+		if n.Type != "tidal" || n.Server != tc.server || n.Port != tc.port {
+			t.Fatalf("node: %+v", n)
+		}
+		out, err := Encode(n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out != tc.link {
+			t.Fatalf("round trip:\n got %s\nwant %s", out, tc.link)
+		}
+		n2, err := ParseLink(out)
+		if err != nil || !reflect.DeepEqual(n2.Params, n.Params) || n2.Name != n.Name {
+			t.Fatalf("re-parse: %v %v", err, n2)
+		}
+	}
+	n, _ := ParseLink("tidal://Fake%2Fpw%2B%3D%40x@a.example.com:443#JP")
+	if n.Params["password"] != "Fake/pw+=@x" || n.Name != "JP" {
+		t.Fatalf("decoded: %v %q", n.Params, n.Name)
+	}
+	if !InBase64("tidal") {
+		t.Fatal("tidal should be in base64")
+	}
+	for _, bad := range []string{
+		"tidal://example.com:443",
+		"tidal://@example.com:443",
+		"tidal://pw@example.com",
+		"tidal://pw@example.com:0",
+		"tidal://pw@example.com:443?password=x",
+	} {
+		if _, err := ParseLink(bad); err == nil {
+			t.Fatalf("want error: %s", bad)
+		}
+	}
+}

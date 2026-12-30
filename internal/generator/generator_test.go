@@ -44,6 +44,7 @@ func sampleLinks() []string {
 		"tuic://b831381d-6324-4d53-ad4f-8cda48b30811:tuicpw@kr.example.com:443?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni=kr.example.com#🇰🇷 韩国 TUIC",
 		"juicity://c1d2e3f4-0000-4000-8000-000000000001:jpw@jp.example.com:443?congestion_control=bbr&sni=jp.example.com#Juicity-Test",
 		"tsubasa://lk1FakePassw0rdForTests@[2001:db8::1]:21720?obfs=tls&ipv6=1#Tsubasa-Test",
+		"tidal://FakeTidalPassw0rd@192.0.2.20:63731?sni=www.bing.com&pin=33b44d5f1a22ea035372e77bcd3363a81813cf03658cb59daa00f1f319b8f124#Tidal-Test",
 	}
 }
 

@@ -105,6 +105,10 @@ func Validate(n *model.Node) error {
 		if !has("uuid") || !has("password") {
 			return errf("missing_uuid", "Juicity 需要 UUID 和密码")
 		}
+	case model.TypeTidal:
+		if pstr(p, "password") == "" {
+			return errf("missing_password", "缺少密码")
+		}
 	case model.TypeTsubasa:
 		if pstr(p, "password") == "" {
 			return errf("missing_password", "缺少密码")

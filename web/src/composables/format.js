@@ -83,6 +83,7 @@ export const nodeTypes = [
   { type: 'tuic', label: 'TUIC', schemes: ['tuic'], params: { uuid: '', password: '', alpn: ['h3'], 'congestion-controller': 'bbr' } },
   { type: 'juicity', label: 'Juicity', schemes: ['juicity'], params: { uuid: '', password: '', sni: '', 'congestion-controller': 'bbr', udp: true } },
   { type: 'tsubasa', label: 'tsubasa', schemes: ['tsubasa'], params: { password: '', obfs: 'tls' } },
+  { type: 'tidal', label: '潮汐 Tidal', schemes: ['tidal'], params: { password: '', sni: '', pin: '' } },
   { type: 'anytls', label: 'AnyTLS', schemes: ['anytls'], params: { password: '', sni: '', 'client-fingerprint': 'chrome', udp: true } },
   { type: 'socks5', label: 'SOCKS5', schemes: ['socks5', 'socks'], params: { username: '', password: '', udp: true } },
   { type: 'http', label: 'HTTP(S)', schemes: ['http', 'https'], params: { username: '', password: '', tls: false } },

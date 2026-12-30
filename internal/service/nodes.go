@@ -413,7 +413,7 @@ func Transport(n *model.Node) string {
 	s := func(k string) string { v, _ := p[k].(string); return strings.ToLower(v) }
 	b := func(k string) bool { v, _ := p[k].(bool); return v }
 	switch n.Type {
-	case model.TypeHysteria, model.TypeHysteria2, model.TypeTUIC, model.TypeWireGuard, model.TypeShadowQUIC, model.TypeJuicity, model.TypeTsubasa:
+	case model.TypeHysteria, model.TypeHysteria2, model.TypeTUIC, model.TypeWireGuard, model.TypeShadowQUIC, model.TypeJuicity, model.TypeTsubasa, model.TypeTidal:
 		return "udp"
 	case model.TypeMasque:
 		if s("network") == "h2" {

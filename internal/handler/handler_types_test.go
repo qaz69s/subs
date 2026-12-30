@@ -19,7 +19,7 @@ func TestAllTypesFlow(t *testing.T) {
 		Base64  bool     `json:"base64"`
 	}
 	e.do("GET", "/api/nodes/types", nil).json(t, &types)
-	if len(types) != 26 {
+	if len(types) != 27 {
 		t.Fatalf("types: %d", len(types))
 	}
 

@@ -34,6 +34,8 @@ func Encode(n *model.Node) (string, error) {
 		return encodeJuicity(n)
 	case model.TypeTsubasa:
 		return encodeTsubasa(n)
+	case model.TypeTidal:
+		return encodeTidal(n)
 	case model.TypeAnyTLS:
 		return encodeAnyTLS(n)
 	case model.TypeSSR:
@@ -69,7 +71,7 @@ var ErrNoLinkFormat = errors.New("no share-link format for this type")
 var LinkSchemes = map[string][]string{
 	model.TypeVmess: {"vmess"}, model.TypeVless: {"vless"}, model.TypeTrojan: {"trojan"},
 	model.TypeSS: {"ss"}, model.TypeSSR: {"ssr"}, model.TypeHysteria: {"hysteria", "hy"},
-	model.TypeHysteria2: {"hysteria2", "hy2"}, model.TypeTUIC: {"tuic"}, model.TypeJuicity: {"juicity"}, model.TypeTsubasa: {"tsubasa"}, model.TypeAnyTLS: {"anytls"},
+	model.TypeHysteria2: {"hysteria2", "hy2"}, model.TypeTUIC: {"tuic"}, model.TypeJuicity: {"juicity"}, model.TypeTsubasa: {"tsubasa"}, model.TypeTidal: {"tidal"}, model.TypeAnyTLS: {"anytls"},
 	model.TypeWireGuard: {"wireguard", "wg"}, model.TypeSocks5: {"socks5", "socks", "socks5h"},
 	model.TypeHTTP: {"http", "https"}, model.TypeSnell: {"snell"}, model.TypeMieru: {"mierus"},
 	model.TypeSSH: {"ssh"}, model.TypeSudoku: {"sudoku"}, model.TypeTrustTunnel: {"tt"},

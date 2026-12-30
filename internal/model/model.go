@@ -33,6 +33,7 @@ const (
 	TypeEasyTier    = "easytier"
 	TypeJuicity     = "juicity" // not a Mihomo type: Stash YAML, dae and share links only
 	TypeTsubasa     = "tsubasa" // not a Mihomo/Stash type: dae (qaz69s/dae fork) and share links only
+	TypeTidal       = "tidal"   // 潮汐 (qaz69s/Tidal); not a Mihomo/Stash type: dae (qaz69s/dae tidal branch) and share links only
 )
 
 // SupportedTypes lists every node type the system understands.
@@ -40,16 +41,16 @@ var SupportedTypes = []string{
 	TypeVmess, TypeVless, TypeTrojan, TypeSS, TypeSSR, TypeHysteria, TypeHysteria2, TypeTUIC,
 	TypeAnyTLS, TypeSocks5, TypeHTTP, TypeSnell, TypeWireGuard, TypeMieru, TypeSSH, TypeSudoku,
 	TypeTrustTunnel, TypeShadowQUIC, TypeMasque, TypeGostRelay, TypeOpenVPN,
-	TypeTailscale, TypeZeroTier, TypeEasyTier, TypeJuicity, TypeTsubasa,
+	TypeTailscale, TypeZeroTier, TypeEasyTier, TypeJuicity, TypeTsubasa, TypeTidal,
 }
 
 // MihomoUnsupported reports types Mihomo cannot load; they are left out of
 // Mihomo YAML so one unknown proxy does not break the whole config.
-func MihomoUnsupported(t string) bool { return t == TypeJuicity || t == TypeTsubasa }
+func MihomoUnsupported(t string) bool { return t == TypeJuicity || t == TypeTsubasa || t == TypeTidal }
 
 // StashUnsupported reports types Stash cannot load; they are left out of
 // Stash YAML the same way.
-func StashUnsupported(t string) bool { return t == TypeTsubasa }
+func StashUnsupported(t string) bool { return t == TypeTsubasa || t == TypeTidal }
 
 // PseudoTypes are Mihomo `proxies` types that are routing actions rather
 // than proxies; they are rejected on import with a dedicated message.

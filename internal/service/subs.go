@@ -294,10 +294,10 @@ func filterNodes(all []*model.Node, s *model.Sub) []*model.Node {
 	return all
 }
 
-// mihomoOnly drops nodes Mihomo cannot load (juicity, tsubasa).
+// mihomoOnly drops nodes Mihomo cannot load (juicity, tsubasa, tidal).
 func mihomoOnly(nodes []*model.Node) []*model.Node { return dropTypes(nodes, model.MihomoUnsupported) }
 
-// stashOnly drops nodes Stash cannot load (tsubasa).
+// stashOnly drops nodes Stash cannot load (tsubasa, tidal).
 func stashOnly(nodes []*model.Node) []*model.Node { return dropTypes(nodes, model.StashUnsupported) }
 
 func dropTypes(nodes []*model.Node, drop func(string) bool) []*model.Node {

@@ -16,7 +16,7 @@ const (
 	FormatClash  Format = "clash"
 	FormatBase64 Format = "base64"
 	FormatNodes  Format = "nodes" // Mihomo YAML with only proxies (for proxy-providers)
-	FormatStash  Format = "stash" // like nodes, but keeps types only Stash understands (juicity); drops tsubasa
+	FormatStash  Format = "stash" // like nodes, but keeps types only Stash understands (juicity); drops tsubasa and tidal
 )
 
 // Generator renders one output format.
